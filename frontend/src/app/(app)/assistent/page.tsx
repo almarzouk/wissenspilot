@@ -576,7 +576,7 @@ function Assistant() {
                     send(input);
                   }
                 }}
-                placeholder={t("Stellen Sie eine Frage zu internen Richtlinien, Handbüchern oder Produkten …")}
+                placeholder={t("Frage zu Richtlinien, Handbüchern oder Produkten …")}
                 className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
               />
               {streaming ? (

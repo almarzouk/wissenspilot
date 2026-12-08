@@ -1,0 +1,16 @@
+# Copy to the shared Caddy's sites folder as wissenspilot.caddy and replace the hostname.
+wissenspilot.example.com {
+	encode zstd gzip
+	# No shared security_headers import: /widget/* must stay embeddable; the app sets its own headers.
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+	request_body {
+		max_size 25MB
+	}
+	handle /api/* {
+		reverse_proxy wissenspilot-api:8890
+	}
+	handle {
+		reverse_proxy wissenspilot-web:3000
+	}
+}

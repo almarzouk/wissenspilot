@@ -30,7 +30,8 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def guard_and_log(request: Request, call_next):  # type: ignore[no-untyped-def]
-        rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+        given = request.headers.get("x-request-id") or ""
+        rid = given[:64] if given and all(ch.isalnum() or ch in "-_" for ch in given[:64]) else uuid.uuid4().hex[:16]
         # CSRF defence in depth (cookies are SameSite=Lax): state-changing requests must come from our own origin.
         if request.method not in SAFE_METHODS and not request.url.path.startswith("/api/v1/public/"):
             origin = request.headers.get("origin")
@@ -43,6 +44,8 @@ def create_app() -> FastAPI:
         response.headers["X-Request-ID"] = rid
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Cache-Control", "no-store")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("X-Frame-Options", "DENY")
         log.info(
             "%s %s %s %dms rid=%s", request.method, request.url.path, response.status_code, int((time.monotonic() - started) * 1000), rid
         )

@@ -96,7 +96,9 @@ def stub_answer(question: str, hits: list[Hit]) -> str:
     q, rest = vecs[0], vecs[1:]
     terms = content_terms(question)
     # "Wie hoch / wie viele / wie lange / wann …" asks for a number or date: prefer sentences that contain one
-    wants_number = bool(re.match(r"\s*(wie (hoch|viel|viele|lange|oft|teuer|weit|schnell)|wann|bis wann|ab wann|how (much|many|long))\b", question.lower()))
+    wants_number = bool(
+        re.match(r"\s*(wie (hoch|viel|viele|lange|oft|teuer|weit|schnell)|wann|bis wann|ab wann|how (much|many|long))\b", question.lower())
+    )
     # a question term found in few candidate sentences says more than one found in all of them
     df = {t: sum(1 for c in cands if t in c[2].lower()) for t in terms}
     scored = []

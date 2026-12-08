@@ -48,7 +48,7 @@ const en: Record<string, string> = {
   "Neue Unterhaltung": "New conversation",
   Verlauf: "History",
   "Frage stellen": "Ask a question",
-  "Stellen Sie eine Frage zu internen Richtlinien, Handbüchern oder Produkten …":
+  "Frage zu Richtlinien, Handbüchern oder Produkten …":
     "Ask about internal policies, manuals or products …",
   Senden: "Send",
   Stopp: "Stop",

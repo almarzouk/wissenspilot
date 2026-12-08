@@ -1,0 +1,62 @@
+# WissensPilot on a host that already runs the shared reverse proxy and Postgres with
+# pgvector (network "edge"). Secrets come from .env next to this file, never from git.
+name: wissenspilot
+
+x-hardening: &hardening
+  restart: unless-stopped
+  networks: [edge]
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  api:
+    <<: *hardening
+    image: wissenspilot-api:latest
+    build: ../api
+    container_name: wissenspilot-api
+    env_file: .env
+    environment:
+      APP_ENV: production
+      COOKIE_SECURE: "true"
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      - storage:/data
+    mem_limit: 640m
+
+  worker:
+    <<: *hardening
+    image: wissenspilot-api:latest
+    container_name: wissenspilot-worker
+    command: ["python", "-m", "app.worker"]
+    env_file: .env
+    environment:
+      APP_ENV: production
+      COOKIE_SECURE: "true"
+    volumes:
+      - storage:/data
+    mem_limit: 640m
+    depends_on: [api]
+
+  web:
+    <<: *hardening
+    image: wissenspilot-web:latest
+    build:
+      context: ../frontend
+      args:
+        API_URL: http://wissenspilot-api:8890
+        NEXT_PUBLIC_DEMO_MODE: ${NEXT_PUBLIC_DEMO_MODE:-true}
+    container_name: wissenspilot-web
+    environment:
+      API_URL: http://wissenspilot-api:8890
+    tmpfs: [/tmp, /app/.next/cache]
+    mem_limit: 320m
+    depends_on: [api]
+
+volumes:
+  storage:
+
+networks:
+  edge:
+    external: true
