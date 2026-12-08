@@ -283,6 +283,18 @@ function Assistant() {
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
   const shown = messages.find((m) => m.id === selected) ?? lastAssistant;
 
+  // Frage aus einem Link übernehmen (?frage=…), z. B. von der Übersicht
+  const preset = params.get("frage");
+  const presetDone = useRef(false);
+  useEffect(() => {
+    if (preset && !convId && !presetDone.current) {
+      presetDone.current = true;
+      router.replace("/assistent");
+      void send(preset);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preset]);
+
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [messages.length, live?.text, live?.question]);

@@ -51,7 +51,7 @@ function LoginForm() {
           {t("Anmelden")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Für Mitarbeitende der Kanzlei und Mandanten mit Portalzugang.
+          Für Mitarbeitende der Brakmann Maschinenbau GmbH.
         </p>
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
           <Field label={t("E-Mail")} htmlFor="email" required>
@@ -91,7 +91,7 @@ function LoginForm() {
           </SubmitButton>
         </form>
         <p className="mt-6 text-xs text-muted-foreground">
-          Nach fünf Fehlversuchen wird das Konto für 15 Minuten gesperrt.
+          Anmeldeversuche sind pro Minute begrenzt.
           Sitzungen laufen über sichere, HttpOnly-Cookies.
         </p>
       </section>
@@ -104,7 +104,7 @@ function LoginForm() {
           Ein Klick meldet Sie mit einem schreibgeschützten Demo-Konto an. Alle
           Daten sind erfunden und werden jede Nacht zurückgesetzt.
         </p>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2" data-testid="demo-roles">
           {DEMO_ROLES.map((r) => (
             <li key={r.role}>
               <button

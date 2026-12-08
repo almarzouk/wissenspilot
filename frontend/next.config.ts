@@ -37,7 +37,18 @@ const nextConfig: NextConfig = {
     return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Der Website-Chat (/widget/…) darf eingebettet werden; die API prüft die erlaubten Websites je Widget.
+    const embeddable = securityHeaders
+      .filter((h) => h.key !== "X-Frame-Options")
+      .map((h) =>
+        h.key === "Content-Security-Policy"
+          ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors *") }
+          : h,
+      );
+    return [
+      { source: "/((?!widget/).*)", headers: securityHeaders },
+      { source: "/widget/:path*", headers: embeddable },
+    ];
   },
 };
 

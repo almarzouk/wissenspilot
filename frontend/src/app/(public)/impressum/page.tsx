@@ -7,10 +7,10 @@ export default function Impressum() {
   return (
     <Prose title="Impressum" updated="Dezember 2026">
       <p>
-        Diese Anwendung ist ein Portfolio-Projekt. Die dargestellte Kanzlei
-        „Lindner &amp; Partner Steuerberater mbB“, alle Mitarbeitenden,
-        Mandanten, Belege und Beträge sind frei erfunden. Ähnlichkeiten mit
-        realen Personen oder Unternehmen sind zufällig.
+        Diese Anwendung ist ein Portfolio-Projekt. Die dargestellten Unternehmen
+        „Brakmann Maschinenbau GmbH“ und „Kessling Logistik GmbH“, alle
+        Mitarbeitenden, Dokumente und Zahlen sind frei erfunden. Ähnlichkeiten
+        mit realen Personen oder Unternehmen sind zufällig.
       </p>
       <h2>Angaben gemäß § 5 DDG</h2>
       <p>
@@ -19,26 +19,18 @@ export default function Impressum() {
         Softwareentwicklung, Portfolio-Demo
         <br />
         Kontakt über das GitHub-Profil{" "}
-        <a
-          className="text-primary underline"
-          href="https://github.com/almarzouk"
-          rel="noopener noreferrer"
-        >
+        <a className="text-primary underline" href="https://github.com/almarzouk" rel="noopener noreferrer">
           github.com/almarzouk
         </a>
       </p>
-      <h2>Kein Angebot von Steuerberatung</h2>
+      <h2>Hinweis zu KI-Antworten</h2>
       <p>
-        KanzleiPilot erbringt keine Steuerberatung im Sinne des
-        Steuerberatungsgesetzes. Inhalte, Vorschläge und Antworten der Demo,
-        insbesondere KI-gestützte Ausgaben, sind Beispiele und ersetzen keine
-        Beratung durch eine Steuerberaterin oder einen Steuerberater.
+        Antworten des Assistenten werden automatisch aus den hinterlegten
+        Demo-Dokumenten erzeugt. Sie sind Beispiele ohne Gewähr und keine
+        Rechts-, Personal- oder Technikberatung.
       </p>
       <h2>Haftung für Links</h2>
-      <p>
-        Für Inhalte externer Seiten sind ausschließlich deren Betreiber
-        verantwortlich.
-      </p>
+      <p>Für Inhalte externer Seiten sind ausschließlich deren Betreiber verantwortlich.</p>
     </Prose>
   );
 }

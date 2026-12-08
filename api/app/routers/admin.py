@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.deps import ADMIN, Principal
+from app.core.deps import ADMIN, EDITOR, Principal
 from app.core.errors import AppError, not_found
 from app.core.security import hash_password, new_token, sha256
 from app.models import ROLES, ApiKey, Group, GroupMember, RefreshToken, Role, User, now
@@ -262,7 +262,7 @@ def _group(db: Session, p: Principal, gid: uuid.UUID) -> Group:
 
 
 @router.get("/groups", response_model=list[GroupOut])
-def list_groups(db: Session = Depends(get_db), p: Principal = Depends(ADMIN)) -> list[GroupOut]:
+def list_groups(db: Session = Depends(get_db), p: Principal = Depends(EDITOR)) -> list[GroupOut]:
     from app.models import CollectionPermission
 
     members = func.count(func.distinct(GroupMember.user_id))

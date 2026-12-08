@@ -1,12 +1,12 @@
 // Bildschirmfotos einzelner Seiten (lokale Prüfung).
 // Aufruf: node scripts/shot.mjs <ausgabeordner> <rolle|-> <pfad> [<pfad> …]
-// Rollen: berater, sachbearbeiter, sekretariat, mandant (Demo-Anmeldung).
+// Rollen: admin, redaktion, support, personal, vertrieb, kessling (Demo-Anmeldung).
 // BROWSER_PATH zeigt auf einen Chromium-basierten Browser, falls Playwright keinen eigenen hat.
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 const [out, role, ...paths] = process.argv.slice(2);
-const BASE = process.env.BASE_URL ?? "http://localhost:3010";
+const BASE = process.env.BASE_URL ?? "http://localhost:3890";
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || undefined, headless: true });
 for (const [label, viewport] of [

@@ -24,7 +24,7 @@ export default function PublicLayout({
       <footer className="border-t bg-card">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            © 2026 Lindner &amp; Partner Steuerberater mbB (fiktive Kanzlei) ·
+            © 2026 Brakmann Maschinenbau GmbH (fiktives Unternehmen) ·
             Portfolio-Demo, keine echten Daten
           </p>
           <LegalLinks />

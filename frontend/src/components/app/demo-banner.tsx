@@ -1,12 +1,15 @@
 "use client";
 
 import { FlaskConical } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
 
 /** Hinweis auf der Demo-Instanz. Wird über NEXT_PUBLIC_DEMO_MODE beim Build eingeschaltet. */
 export function DemoBanner() {
   const { t } = useI18n();
-  if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") return null;
+  const pathname = usePathname();
+  // Im eingebetteten Website-Chat zeigt das Widget selbst einen Hinweis
+  if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true" || pathname.startsWith("/widget/")) return null;
   return (
     <div
       role="note"

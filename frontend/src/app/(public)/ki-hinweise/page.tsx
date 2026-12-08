@@ -7,53 +7,39 @@ export default function KiHinweise() {
   return (
     <Prose title="Hinweise zum Einsatz von KI" updated="Dezember 2026">
       <p>
-        KanzleiPilot nutzt KI-Verfahren als Assistenz. Entscheidungen trifft
-        immer ein Mensch in der Kanzlei. Diese Seite beschreibt, wo KI
-        eingesetzt wird und welche Grenzen gelten (Transparenz nach Art. 50
-        KI-Verordnung).
+        WissensPilot beantwortet Fragen ausschließlich aus Dokumenten des
+        eigenen Unternehmens. Diese Seite beschreibt, wie das funktioniert und
+        wo die Grenzen liegen (Transparenz nach Art. 50 KI-Verordnung).
       </p>
-      <h2>Wo KI mitwirkt</h2>
-      <ul>
+      <h2>So entsteht eine Antwort</h2>
+      <ol>
+        <li>Die Frage wird in einen Bedeutungsvektor übersetzt (lokales Modell).</li>
         <li>
-          Belegerkennung: Felder aus PDF-Text und E-Rechnungen; jedes Feld zeigt
-          seine Quelle und Sicherheit.
+          Die Suche kombiniert Bedeutungs- und Stichwortsuche und berücksichtigt
+          dabei nur Dokumente, die für die fragende Person freigegeben sind.
         </li>
         <li>
-          Kontierungsvorschlag: gelernte Regeln des Mandanten haben Vorrang vor
-          jedem Modellvorschlag.
+          Reicht die Relevanz nicht aus, antwortet der Assistent ausdrücklich,
+          dass er keine Antwort in den freigegebenen Quellen findet.
         </li>
-        <li>
-          Assistent: Antworten ausschließlich aus Kanzleiwissen und Belegen des
-          gewählten Mandanten, mit Quellenangaben.
-        </li>
-        <li>
-          Schreiben und Einsprüche: Entwürfe, die vor dem Versand freigegeben
-          werden müssen; Einsprüche nur durch eine Steuerberaterin oder einen
-          Steuerberater.
-        </li>
-      </ul>
-      <h2>Kennzeichnung</h2>
-      <p>
-        KI-Ausgaben tragen ein violettes „KI“-Zeichen. Jede KI-Ausgabe wird mit
-        Modell, Kosten und Ergebnis der menschlichen Prüfung im KI-Protokoll
-        erfasst.
-      </p>
+        <li>Jede Aussage trägt eine Nummer, die zur Fundstelle im Original führt.</li>
+      </ol>
       <h2>Grenzen</h2>
       <ul>
-        <li>Keine Steuerberatung: Ausgaben sind Entwürfe ohne Gewähr.</li>
+        <li>Antworten können unvollständig sein. Prüfen Sie wichtige Aussagen anhand der Quelle.</li>
         <li>
-          Nichts wird ohne menschliche Freigabe exportiert oder an Mandanten
-          gesendet.
+          Eingebettete Anweisungen in Dokumenten (Prompt-Injection) werden
+          erkannt und markiert; Textstellen werden dem Modell nur als Daten
+          übergeben.
         </li>
-        <li>
-          Die Suche ist mandantengetrennt: Inhalte anderer Mandanten werden nie
-          in eine Antwort einbezogen.
-        </li>
-        <li>
-          Ein Tagesbudget begrenzt die Kosten externer Modelle; ist es erreicht,
-          arbeitet das System lokal weiter.
-        </li>
+        <li>Die Demo nutzt einen deterministischen Antwortgenerator, der Sätze aus den Quellen zitiert.</li>
       </ul>
+      <h2>Qualitätssicherung</h2>
+      <p>
+        Ein Testsatz mit Fragen und erwarteten Quellen prüft jede neue
+        Konfiguration. Verschlechtert sich die Trefferquote über die
+        festgelegte Grenze, wird die Konfiguration nicht aktiviert.
+      </p>
     </Prose>
   );
 }
