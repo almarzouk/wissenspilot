@@ -54,7 +54,7 @@ class FastEmbedEmbedder:
         from fastembed import TextEmbedding
 
         self.name = model.split("/")[-1]
-        self._model = TextEmbedding(model, cache_dir=cache_dir, threads=2)
+        self._model = TextEmbedding(model, cache_dir=cache_dir, threads=2, enable_cpu_mem_arena=False)  # ~100 MB less resident memory
         self._lock = threading.Lock()
 
     def embed(self, texts: list[str]) -> list[list[float]]:

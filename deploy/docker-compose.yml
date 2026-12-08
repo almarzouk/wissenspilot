@@ -23,7 +23,7 @@ services:
       TRUST_PROXY_HEADERS: "true"
     volumes:
       - storage:/data
-    mem_limit: 640m
+    mem_limit: 900m  # the ONNX embedding model needs ~700 MB resident
 
   worker:
     <<: *hardening
@@ -36,7 +36,7 @@ services:
       COOKIE_SECURE: "true"
     volumes:
       - storage:/data
-    mem_limit: 640m
+    mem_limit: 900m  # the ONNX embedding model needs ~700 MB resident
     depends_on: [api]
 
   web:
