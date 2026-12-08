@@ -1,0 +1,10 @@
+{
+  "name": "WissensPilot",
+  "short_name": "WissensPilot",
+  "lang": "de",
+  "start_url": "/assistent",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#17603f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
