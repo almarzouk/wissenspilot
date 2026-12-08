@@ -19,7 +19,7 @@ export function DemoBanner() {
       <FlaskConical className="size-3.5 shrink-0 text-[#e9c46a]" aria-hidden />
       <span>{t("Demo-Umgebung, keine echten Daten")}</span>
       <span className="hidden text-white/60 sm:inline">
-        · {t("Demo-Konten sind schreibgeschützt")} · Reset täglich 4:30 Uhr
+        · {t("Demo-Konten sind schreibgeschützt")} · Reset täglich 4:50 Uhr
       </span>
     </div>
   );

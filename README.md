@@ -11,7 +11,7 @@ eine Kostenkontrolle mit Tagesbudget.
 > alle Personen und alle Dokumente sind frei erfunden. Domains enden auf `.example`.
 
 **Live-Demo:** https://wissenspilot.152-239-127-121.sslip.io — Ein-Klick-Anmeldung für jede Rolle,
-im Backend schreibgeschützt, jede Nacht um 04:30 Uhr (Berlin) zurückgesetzt. Zugänge: [DEMO_USERS.md](DEMO_USERS.md).
+im Backend schreibgeschützt, jede Nacht um 04:50 Uhr (Berlin) zurückgesetzt. Zugänge: [DEMO_USERS.md](DEMO_USERS.md).
 
 *English summary at the end.*
 

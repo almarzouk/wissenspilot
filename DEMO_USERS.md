@@ -1,7 +1,7 @@
 # Demo-Zugänge
 
 Auf der Login-Seite reicht ein Klick auf die Rolle. Die Demo-Konten sind im Backend schreibgeschützt
-(`403 demo_read_only`) und werden jede Nacht um 04:30 Uhr (Berlin) zurückgesetzt. Fragen an den Assistenten
+(`403 demo_read_only`) und werden jede Nacht um 04:50 Uhr (Berlin) zurückgesetzt. Fragen an den Assistenten
 sind auch im Demo-Modus möglich (Tageslimit je Konto).
 
 | Rolle | Name | Sieht |

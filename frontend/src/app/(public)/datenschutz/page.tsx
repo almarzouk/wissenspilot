@@ -9,7 +9,7 @@ export default function Datenschutz() {
       <p>
         Diese Demo verarbeitet ausschließlich erfundene Daten. Bitte geben Sie
         keine echten personenbezogenen Daten ein. Demo-Konten sind
-        schreibgeschützt; alle Daten werden jede Nacht um 4:30 Uhr vollständig
+        schreibgeschützt; alle Daten werden jede Nacht um 4:50 Uhr vollständig
         zurückgesetzt.
       </p>
       <h2>Verantwortlicher</h2>

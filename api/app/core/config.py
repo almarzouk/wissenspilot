@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     # Demo mode: demo accounts are read-only, nightly reset, daily question cap
     demo_mode: bool = False
-    demo_reset_time: str = "04:30"  # Europe/Berlin
+    demo_reset_time: str = "04:50"  # Europe/Berlin
     demo_daily_questions: int = 40
     seed_password: str = ""  # password of the private (non-demo) accounts created by the seeder
     demo_password: str = "WissensPilot-Demo-2026"  # noqa: S105 - public demo password, accounts are read-only
