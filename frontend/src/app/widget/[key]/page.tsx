@@ -112,7 +112,7 @@ export default function WidgetPage() {
         </span>
         <div className="min-w-0">
           <h1 className="truncate font-semibold">{c?.name ?? "Chat"}</h1>
-          <p className="text-xs text-white/80">Antwortet aus unseren öffentlichen FAQ</p>
+          <p className="text-xs text-white">Antwortet aus unseren öffentlichen FAQ</p>
         </div>
       </header>
       <main className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">

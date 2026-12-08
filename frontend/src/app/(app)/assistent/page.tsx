@@ -470,7 +470,7 @@ function Assistant() {
                             shown?.id === m.id ? "text-primary" : "text-muted-foreground",
                           )}
                         >
-                          <FileText className="size-3.5" aria-hidden /> {m.citations.length} Quellen
+                          <FileText className="size-3.5" aria-hidden /> {m.citations.length} {m.citations.length === 1 ? t("Quelle") : t("Quellen")}
                         </button>
                       )}
                       <span className="text-xs text-muted-foreground">{relative(m.created_at)}</span>

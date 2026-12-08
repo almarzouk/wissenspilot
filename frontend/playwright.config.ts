@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * End-to-End-Tests gegen laufende Dienste (lokal: `npm run dev` in api und frontend,
- * in CI: gebaute Server). Die Datenbank muss frisch mit `kpctl seed --yes` befüllt sein.
+ * in CI: gebaute Server). Die Datenbank muss frisch mit `uv run python -m app.cli seed --yes` befüllt sein.
  * E2E_PASSWORD = SEED_PASSWORD der API (Passwort der nicht-Demo-Konten).
  */
 export default defineConfig({

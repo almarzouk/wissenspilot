@@ -129,7 +129,7 @@ export default function WidgetAdmin() {
                       <p className="mb-2 flex items-center gap-2 text-sm font-medium">
                         <Code2 className="size-4" aria-hidden /> Einbettung
                       </p>
-                      <pre className="overflow-x-auto rounded-xl bg-sidebar p-3 text-xs text-sidebar-foreground">{snippet}</pre>
+                      <pre tabIndex={0} aria-label="Einbettungscode" className="overflow-x-auto rounded-xl bg-sidebar p-3 text-xs text-sidebar-foreground">{snippet}</pre>
                     </div>
                   </div>
                 </Panel>

@@ -76,29 +76,42 @@ def stub_answer(question: str, hits: list[Hit]) -> str:
     """Extractive answer: the sentences of the top passages that are closest to the question
     (embedding similarity plus shared content words), each with its source marker."""
     from .embedding import get_embedder
-    from .textproc import content_terms, lexical_overlap
+    from .textproc import content_terms
 
     cands: list[tuple[int, int, str]] = []  # (marker, position, sentence)
+    seen: set[str] = set()
     for i, h in enumerate(hits[:3], 1):
-        for pos, sent in enumerate(_SENT.split(h.content)):
+        body = h.content
+        if h.heading and body.startswith(h.heading):
+            body = body[len(h.heading) :].lstrip()  # the chunk repeats its heading; it is not part of a sentence
+        for pos, sent in enumerate(_SENT.split(body)):
             sent = sent.strip()
-            if len(sent.split()) >= 4 and not sent.isupper() and not sent.endswith("?"):
+            key = sent.lower()
+            if len(sent.split()) >= 4 and not sent.isupper() and not sent.endswith("?") and key not in seen:
+                seen.add(key)
                 cands.append((i, pos, sent))
     if not cands:
         return NO_ANSWER_TOKEN
     vecs = get_embedder().embed([question] + [c[2] for c in cands])
     q, rest = vecs[0], vecs[1:]
     terms = content_terms(question)
+    # "Wie hoch / wie viele / wie lange / wann …" asks for a number or date: prefer sentences that contain one
+    wants_number = bool(re.match(r"\s*(wie (hoch|viel|viele|lange|oft|teuer|weit|schnell)|wann|bis wann|ab wann|how (much|many|long))\b", question.lower()))
+    # a question term found in few candidate sentences says more than one found in all of them
+    df = {t: sum(1 for c in cands if t in c[2].lower()) for t in terms}
     scored = []
     for (marker, pos, sent), v in zip(cands, rest, strict=True):
         sim = sum(a * b for a, b in zip(q, v, strict=False))
-        scored.append((sim + 0.05 * min(lexical_overlap(terms, sent), 3) - 0.02 * (marker - 1), marker, pos, sent))
+        bonus = 0.06 if wants_number and re.search(r"(?<![\w-])\d+(?:[.,]\d+)?(?![\w-])", sent) else 0.0
+        shared = sum(1 / df[t] for t in terms if df[t] and t in sent.lower())
+        scored.append((sim + bonus + 0.1 * min(shared, 3) - 0.02 * (marker - 1), marker, pos, sent, shared))
     scored.sort(reverse=True)
-    best_score = scored[0][0]
-    picked = [x for x in scored[:3] if x[0] >= best_score - 0.12]
+    best = scored[0]
+    # further sentences only if nearly as good and either from the same passage or sharing a key term
+    picked = [best] + [x for x in scored[1:3] if x[0] >= best[0] - 0.12 and (x[1] == best[1] or x[4] > 0)]
     picked.sort(key=lambda x: (x[1], x[2]))
     lines = []
-    for _, marker, _, sent in picked:
+    for _, marker, _, sent, _ in picked:
         sent = sent.rstrip()
         if not sent.endswith((".", "!", "?")):
             sent += "."

@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "wp_access",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1MTljYTNmMy00ZjQ1LTQzMzQtOGFkOS04N2Q2MThkYWIyNzgiLCJ0aWQiOiJiNDc4MGYzMS1kN2M5LTQ1YWUtOTQ5NS1kMTAxNDZjYzYxZGIiLCJyb2xlIjoic3VwcG9ydCIsImlhdCI6MTc5NjcwMjIwMCwiZXhwIjoxNzk2NzAzMTAwLCJ0eXAiOiJhY2Nlc3MifQ.2wAPqsIJxxb--ewBgTWsPmEZ7EhmNzTpMxt12XOAVVc",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1796703100.154,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "wp_refresh",
+      "value": "D608Jv-znMj18jvy0_WYJ_QeNxBW5ga7nTE_X6FH9eM",
+      "domain": "localhost",
+      "path": "/api/v1/auth",
+      "expires": 1797307000.154,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

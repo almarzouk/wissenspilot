@@ -54,6 +54,7 @@ const en: Record<string, string> = {
   Stopp: "Stop",
   "Vorschläge": "Suggestions",
   "Keine Antwort in freigegebenen Quellen": "No answer in your permitted sources",
+  Quelle: "source",
   "Antworten stützen sich nur auf Dokumente, die für Sie freigegeben sind.":
     "Answers only use documents you are permitted to read.",
 };
