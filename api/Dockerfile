@@ -19,6 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends tzdata && rm -r
  && useradd --uid 10001 --no-create-home app && mkdir -p /data/storage && chown -R app /data
 WORKDIR /app
 COPY --from=build --chown=root:root /app /app
+RUN chmod -R a+rX /app/models
 USER app
 EXPOSE 8890
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8890", "--proxy-headers", "--forwarded-allow-ips", "*"]
