@@ -48,16 +48,15 @@ export function DataTable<T>({
   const rest = columns.filter((c) => c !== primary && !c.hideOnMobile);
   return (
     <>
-      <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)] md:block">
+      <div className="hidden md:block">
         <Table>
           {caption && <caption className="sr-only">{caption}</caption>}
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
+            <TableRow className="hover:bg-transparent">
               {columns.map((c) => (
                 <TableHead
                   key={c.key}
                   className={cn(
-                    "h-10 text-xs font-medium tracking-wide text-muted-foreground uppercase",
                     c.align === "right" && "text-right",
                     c.align === "center" && "text-center",
                     c.className,
@@ -87,7 +86,7 @@ export function DataTable<T>({
                     {href && i === 0 ? (
                       <Link
                         href={href(r)}
-                        className="font-medium text-foreground after:absolute after:inset-0 group-hover:text-primary"
+                        className="font-medium text-foreground after:absolute after:inset-0"
                       >
                         {c.cell(r)}
                       </Link>
@@ -108,15 +107,15 @@ export function DataTable<T>({
           </TableBody>
         </Table>
       </div>
-      <ul className="space-y-2 md:hidden" aria-label={caption}>
+      <ul className="border-t-2 border-foreground md:hidden" aria-label={caption}>
         {rows.map((r) => {
           const inner = (
             <>
-              <div className="font-medium">{primary.cell(r)}</div>
+              <div className="text-[17px] font-medium">{primary.cell(r)}</div>
               <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
                 {rest.map((c) => (
                   <div key={c.key} className="min-w-0">
-                    <dt className="text-xs text-muted-foreground">
+                    <dt className="text-[13px] text-muted-foreground">
                       {c.header}
                     </dt>
                     <dd className="truncate">{c.cell(r)}</dd>
@@ -128,7 +127,7 @@ export function DataTable<T>({
           return (
             <li
               key={rowKey(r)}
-              className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]"
+              className="border-b py-4"
             >
               {href ? (
                 <Link href={href(r)} className="block">
@@ -189,7 +188,7 @@ export function SearchBox({
   return (
     <div className={cn("relative w-full sm:w-72", className)}>
       <Search
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-foreground"
         aria-hidden
       />
       <Input
@@ -197,7 +196,7 @@ export function SearchBox({
         value={v}
         onChange={(e) => setV(e.target.value)}
         placeholder={placeholder}
-        className="pl-9"
+        className="pl-10"
         aria-label={placeholder}
       />
     </div>
@@ -222,7 +221,7 @@ export function FilterSelect({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 rounded-xl border border-input bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+      className="field h-11 px-3 text-[15px]"
     >
       <option value="">{emptyLabel ?? `${label}: alle`}</option>
       {options.map((o) => (
@@ -236,7 +235,7 @@ export function FilterSelect({
 
 export function Toolbar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       {children}
     </div>
   );
@@ -256,7 +255,7 @@ export function Pagination({
   if (total === 0) return null;
   return (
     <nav
-      className="mt-4 flex items-center justify-between gap-3 text-sm"
+      className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[15px]"
       aria-label="Seiten"
     >
       <span className="text-muted-foreground">

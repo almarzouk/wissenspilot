@@ -19,7 +19,7 @@ export default function Impressum() {
         Softwareentwicklung, Portfolio-Demo
         <br />
         Kontakt über das GitHub-Profil{" "}
-        <a className="text-primary underline" href="https://github.com/almarzouk" rel="noopener noreferrer">
+        <a className="link" href="https://github.com/almarzouk" rel="noopener noreferrer">
           github.com/almarzouk
         </a>
       </p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Code2, ExternalLink, MessageCircle, Pencil } from "lucide-react";
+import { ExternalLink, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Field, FormDialog, useAction } from "@/components/app/form";
@@ -89,7 +89,7 @@ export default function WidgetAdmin() {
         title="Website-Chat"
         description="Ein Chat-Widget für die öffentliche Website. Es antwortet nur aus öffentlichen Sammlungen und kann an den Kundenservice übergeben."
       />
-      <QueryView query={q} empty={<EmptyState icon={MessageCircle} title="Kein Widget eingerichtet" />}>
+      <QueryView query={q} empty={<EmptyState title="Kein Widget eingerichtet" />}>
         {(list) => (
           <div className="space-y-6">
             {list.map((w) => {
@@ -99,7 +99,7 @@ export default function WidgetAdmin() {
                   key={w.id}
                   title={
                     <span className="flex items-center gap-2">
-                      <span className="size-3 rounded-full" style={{ background: w.accent_color }} aria-hidden />
+                      <span className="size-4" style={{ background: w.accent_color }} aria-hidden />
                       {w.name} <ToneBadge tone={w.enabled ? "success" : "neutral"}>{w.enabled ? "Aktiv" : "Aus"}</ToneBadge>
                     </span>
                   }
@@ -125,11 +125,11 @@ export default function WidgetAdmin() {
                         ["Erlaubte Websites", w.allowed_origins.join(", ") || "nur Demo-Seite"],
                       ]}
                     />
-                    <div>
-                      <p className="mb-2 flex items-center gap-2 text-sm font-medium">
-                        <Code2 className="size-4" aria-hidden /> Einbettung
+                    <div className="min-w-0">
+                      <p className="mb-2 text-[15px] font-medium">
+                        Einbettung
                       </p>
-                      <pre tabIndex={0} aria-label="Einbettungscode" className="overflow-x-auto rounded-xl bg-sidebar p-3 text-xs text-sidebar-foreground">{snippet}</pre>
+                      <pre tabIndex={0} aria-label="Einbettungscode" className="whitespace-pre-wrap break-all bg-foreground p-4 text-[13px] text-white">{snippet}</pre>
                     </div>
                   </div>
                 </Panel>

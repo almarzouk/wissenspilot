@@ -15,7 +15,7 @@ export class ApiError extends Error {
     code?: string;
     errors?: { location?: string; message?: string }[] | null;
   }) {
-    super(p.detail || p.title || `HTTP ${p.status}`);
+    super(p.detail || p.title || "Der Server antwortet gerade nicht richtig.");
     this.status = p.status;
     this.code = p.code ?? "unknown";
     this.errors = (p.errors ?? []).map((e) => ({
@@ -77,7 +77,7 @@ async function toError(res: Response) {
   return new ApiError({ ...p, status: res.status });
 }
 
-/** Anfrage an die KanzleiPilot-API mit Cookie-Anmeldung und stillem Token-Refresh. */
+/** Anfrage an die WissensPilot-API mit Cookie-Anmeldung und stillem Token-Refresh. */
 export async function api<T = unknown>(
   path: string,
   opts: RequestOptions = {},

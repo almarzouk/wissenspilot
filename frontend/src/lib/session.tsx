@@ -37,7 +37,9 @@ export function useCan() {
   return (...cs: string[]) => cs.some((c) => caps.has(c));
 }
 
-export const homeFor = () => "/assistent";
+/** Startseite je Rolle: Wer Wissen verwaltet, beginnt mit dem Überblick, alle anderen mit einer Frage.
+ *  Die Redaktion landet nach der Anmeldung mit Passwort wie bisher im Assistenten. */
+export const homeFor = (me: Me) => (me.user.role === "admin" || me.user.role === "support" ? "/uebersicht" : "/assistent");
 
 /** Schützt den angemeldeten Bereich: ohne Sitzung → Login. */
 export function SessionGate({

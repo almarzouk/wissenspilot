@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plug, Plus, RefreshCw } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Field, FormDialog, selectClass, useAction } from "@/components/app/form";
 import { PageHeader, Panel, StatusBadge, ToneBadge } from "@/components/app/page";
@@ -27,7 +27,7 @@ function Runs({ c }: { c: Connector }) {
           <span className="tabular">
             +{r.added} neu · {r.updated} geändert · {r.unchanged} unverändert · −{r.removed} entfernt
           </span>
-          <span className="ml-auto text-xs text-muted-foreground">{fmtDateTime(r.created_at)}</span>
+          <span className="ml-auto text-[14px] text-muted-foreground">{fmtDateTime(r.created_at)}</span>
         </li>
       ))}
     </ul>
@@ -96,7 +96,7 @@ export default function Sources() {
         description="Externe Systeme, aus denen Dokumente automatisch übernommen werden."
         actions={cols.data?.length ? <CreateConnector collections={cols.data} /> : null}
       />
-      <QueryView query={q} empty={<EmptyState icon={Plug} title="Keine Quellen verbunden" />}>
+      <QueryView query={q} empty={<EmptyState title="Keine Quellen verbunden" />}>
         {(list) => (
           <div className="space-y-6">
             {list.map((c) => (
@@ -108,7 +108,7 @@ export default function Sources() {
                     <ToneBadge tone={c.enabled ? "success" : "neutral"}>{c.enabled ? "Aktiv" : "Pausiert"}</ToneBadge>
                   </span>
                 }
-                description={`${c.kind === "sharepoint" ? "SharePoint (simuliert)" : c.kind} · ${String(c.config.site ?? "")} → ${colName(c.collection_id)} · ${
+                description={`${c.kind === "sharepoint" ? "SharePoint (simuliert)" : c.kind} · ${String(c.config.site ?? "")} · Ziel: ${colName(c.collection_id)} · ${
                   c.schedule === "daily" ? "täglich 5:00 Uhr" : "manuell"
                 } · zuletzt ${fmtDateTime(c.last_sync_at)}`}
                 actions={

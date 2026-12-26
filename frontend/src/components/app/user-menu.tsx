@@ -1,6 +1,5 @@
 "use client";
 
-import { Languages, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import {
   DropdownMenu,
@@ -13,62 +12,48 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { ROLE_LABEL } from "@/lib/labels";
 import { fullName, useLogout, useSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
-export function UserMenu({ profileHref }: { profileHref: string }) {
+export function UserMenu({ profileHref, compact }: { profileHref: string; compact?: boolean }) {
   const me = useSession();
   const logout = useLogout();
   const { t, locale, setLocale } = useI18n();
   const name = fullName(me);
-  const initials =
-    `${me.user.first_name[0] ?? ""}${me.user.last_name[0] ?? ""}`.toUpperCase();
+  const initials = `${me.user.first_name[0] ?? ""}${me.user.last_name[0] ?? ""}`.toUpperCase();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-xl px-1.5 py-1 text-left hover:bg-accent"
-          aria-label={`Benutzermenü ${name}`}
+          className={cn("group flex min-h-11 items-center gap-3 text-left", !compact && "w-full")}
+          aria-label={compact ? `Benutzermenü ${name}` : undefined}
         >
-          <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+          <span className="grid size-10 shrink-0 place-items-center bg-foreground text-[15px] font-semibold text-white group-hover:bg-mark group-hover:text-foreground" aria-hidden>
             {initials}
           </span>
-          <span className="hidden leading-tight lg:block">
-            <span className="block max-w-44 truncate text-sm font-medium">
-              {name}
+          {!compact && (
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-[15px] font-medium">{name}</span>
+              <span className="block truncate text-[13px] text-muted-foreground">{t(ROLE_LABEL[me.user.role] ?? me.user.role)}</span>
             </span>
-            <span className="block max-w-44 truncate text-xs text-muted-foreground">
-              {ROLE_LABEL[me.user.role] ?? me.user.role}
-            </span>
-          </span>
+          )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent align={compact ? "end" : "start"} className="w-72">
         <DropdownMenuLabel>
-          <span className="block truncate">{name}</span>
-          <span className="block truncate text-xs font-normal text-muted-foreground">
-            {me.user.email}
-          </span>
-          <span className="block truncate text-xs font-normal text-muted-foreground">
-            {me.tenant.name}
-          </span>
+          <span className="block truncate text-base">{name}</span>
+          <span className="block truncate font-normal text-muted-foreground">{me.user.email}</span>
+          <span className="block truncate font-normal text-muted-foreground">{me.tenant.name}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={profileHref}>
-            <UserRound /> {t("Mein Profil")}
-          </Link>
+          <Link href={profileHref}>{t("Mein Profil")}</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={() => setLocale(locale === "de" ? "en" : "de")}
-        >
-          <Languages /> {t("Sprache")}:{" "}
-          {locale === "de" ? "Deutsch → English" : "English → Deutsch"}
+        <DropdownMenuItem onSelect={() => setLocale(locale === "de" ? "en" : "de")}>
+          <span lang={locale === "de" ? "en" : "de"}>{locale === "de" ? "Switch to English" : "Auf Deutsch umstellen"}</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => logout()}>
-          <LogOut /> {t("Abmelden")}
-        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => logout()}>{t("Abmelden")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
-

@@ -14,7 +14,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border border-border bg-card p-1",
+        "inline-flex flex-wrap items-center gap-1",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors data-[state=active]:bg-primary-soft data-[state=active]:text-primary",
+        "px-3 py-1.5 text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-mark data-[state=active]:text-foreground",
         className,
       )}
       {...props}

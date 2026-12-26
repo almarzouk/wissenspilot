@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Trash2, Users } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ActionDialog, Field, FormDialog, useAction } from "@/components/app/form";
 import { PageHeader, Panel } from "@/components/app/page";
@@ -26,7 +26,7 @@ function Members({ id }: { id: string }) {
   return (
     <Panel
       title={g.name}
-      description={`${g.description || "Ohne Beschreibung"} · ${g.member_count} Mitglieder · ${g.collection_count} Sammlungen`}
+      description={`${g.description || "Ohne Beschreibung"} · ${g.member_count} Mitglieder`}
       actions={
         <ActionDialog
           trigger={
@@ -45,16 +45,16 @@ function Members({ id }: { id: string }) {
       bodyClassName="p-0"
     >
       {g.members.length === 0 ? (
-        <EmptyState className="m-5" title="Keine Mitglieder" hint="Mitglieder werden in der Benutzerverwaltung zugeordnet." />
+        <EmptyState title="Keine Mitglieder" hint="Mitglieder werden in der Benutzerverwaltung zugeordnet." />
       ) : (
         <ul className="max-h-[60dvh] divide-y overflow-y-auto scrollbar-thin">
           {g.members.map((m) => (
-            <li key={m.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
+            <li key={m.id} className="flex items-center gap-3 py-3 text-[16px]">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">
                   {m.first_name} {m.last_name}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-[15px] text-muted-foreground">
                   {ROLE_LABEL[m.role]} · {m.department}
                 </span>
               </span>
@@ -106,24 +106,21 @@ export default function Groups() {
           </FormDialog>
         }
       />
-      <QueryView query={q} empty={<EmptyState icon={Users} title="Noch keine Gruppen" />}>
+      <QueryView query={q} empty={<EmptyState title="Noch keine Gruppen" />}>
         {(groups) => (
-          <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-            <ul className="space-y-2">
+          <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[340px_1fr]">
+            <ul className="border-t-2 border-foreground">
               {groups.map((g) => (
                 <li key={g.id}>
                   <button
                     type="button"
                     onClick={() => setSel(g.id)}
                     aria-current={current === g.id ? "true" : undefined}
-                    className={cn(
-                      "w-full rounded-xl border bg-card p-3 text-left shadow-[var(--shadow-card)] hover:border-primary/40",
-                      current === g.id && "border-primary ring-1 ring-primary",
-                    )}
+                    className="group w-full border-b py-3.5 text-left"
                   >
-                    <span className="block font-medium">{g.name}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {g.member_count} Mitglieder · {g.collection_count} Sammlungen
+                    <span className={cn("text-[22px] leading-tight font-medium tracking-[-0.03em]", current === g.id ? "hl -ml-[0.34em]" : "swipe")}>{g.name}</span>
+                    <span className="block text-[15px] text-muted-foreground">
+                      {g.member_count} Mitglieder · {g.collection_count === 1 ? "1 Sammlung" : `${g.collection_count} Sammlungen`}
                     </span>
                   </button>
                 </li>

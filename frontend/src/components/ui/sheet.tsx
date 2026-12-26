@@ -17,7 +17,7 @@ function SheetOverlay({
     <DialogPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 bg-foreground/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         className,
       )}
       {...props}
@@ -39,17 +39,17 @@ function SheetContent({
       <DialogPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 z-50 flex h-full w-full flex-col bg-card shadow-[var(--shadow-pop)] data-[state=open]:animate-in data-[state=closed]:animate-out",
+          "fixed inset-y-0 z-50 flex h-full w-full flex-col bg-card data-[state=open]:animate-in data-[state=closed]:animate-out",
           side === "left"
-            ? "left-0 max-w-lg border-r border-border p-6 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left"
-            : "right-0 max-w-lg border-l border-border p-6 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+            ? "left-0 max-w-lg border-r-2 border-foreground p-6 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left"
+            : "right-0 max-w-lg border-l-2 border-foreground p-6 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
           className,
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none">
-          <X className="size-4" />
+        <DialogPrimitive.Close className="absolute right-3 top-3 z-10 grid size-11 place-items-center text-foreground transition-colors hover:bg-mark">
+          <X className="size-5" />
           <span className="sr-only">Schließen</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
@@ -74,7 +74,7 @@ function SheetTitle({
   return (
     <DialogPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-lg font-semibold text-foreground", className)}
+      className={cn("text-2xl font-medium tracking-[-0.03em] text-foreground", className)}
       {...props}
     />
   );

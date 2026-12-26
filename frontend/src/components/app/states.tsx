@@ -1,119 +1,100 @@
 "use client";
 
 import type { UseQueryResult } from "@tanstack/react-query";
-import { AlertTriangle, Inbox, Lock, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function LoadingState({
-  rows = 5,
-  className,
-}: {
-  rows?: number;
-  className?: string;
-}) {
+const LINES = ["94%", "78%", "88%", "62%", "91%", "70%", "83%", "54%"];
+
+/** Platzhalter in Form von Textzeilen */
+export function LoadingState({ rows = 5, className }: { rows?: number; className?: string }) {
+  const { t } = useI18n();
   return (
-    <div
-      className={cn("space-y-3", className)}
-      role="status"
-      aria-live="polite"
-    >
-      <span className="sr-only">Wird geladen …</span>
+    <div className={cn("space-y-3.5 py-2", className)} role="status" aria-live="polite">
+      <span className="sr-only">{t("Wird geladen …")}</span>
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton
-          key={i}
-          className="h-12 w-full rounded-xl"
-          style={{ opacity: 1 - i * 0.12 }}
-        />
+        <Skeleton key={i} className="h-5 max-w-full" style={{ width: LINES[i % LINES.length], animationDelay: `${i * 90}ms` }} />
       ))}
     </div>
   );
 }
 
+/** Leere Liste: unbeschriebene Zeilen statt eines Sinnbilds. */
 export function EmptyState({
   title = "Noch keine Einträge",
   hint,
-  icon: Icon = Inbox,
   action,
   className,
 }: {
   title?: string;
-  hint?: string;
-  icon?: React.ComponentType<{ className?: string }>;
+  hint?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center rounded-2xl border border-dashed bg-card px-6 py-12 text-center",
-        className,
-      )}
-    >
-      <div className="mb-3 grid size-12 place-items-center rounded-full bg-muted">
-        <Icon className="size-5 text-muted-foreground" aria-hidden />
+    <div className={cn("grid gap-6 border-t-2 border-foreground py-8 sm:grid-cols-[minmax(0,1fr)_minmax(120px,260px)] sm:items-end", className)}>
+      <div>
+        <p className="text-2xl font-medium tracking-[-0.03em]">{title}</p>
+        {hint && <p className="mt-2 max-w-md text-[15px] text-muted-foreground">{hint}</p>}
+        {action && <div className="mt-5">{action}</div>}
       </div>
-      <p className="font-medium">{title}</p>
-      {hint && (
-        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{hint}</p>
-      )}
-      {action && <div className="mt-4">{action}</div>}
+      <div aria-hidden className="hidden space-y-5 sm:block">
+        <i className="block h-0.5 bg-border" />
+        <i className="block h-0.5 bg-border" />
+        <i className="block h-0.5 w-2/3 bg-border" />
+      </div>
     </div>
   );
 }
 
-export function ForbiddenState({ hint }: { hint?: string }) {
+export function ForbiddenState({ hint }: { hint?: React.ReactNode }) {
+  const { t } = useI18n();
   return (
-    <div
-      className="flex flex-col items-center rounded-2xl border bg-card px-6 py-12 text-center"
-      role="alert"
-    >
-      <div className="mb-3 grid size-12 place-items-center rounded-full bg-warning-soft">
-        <Lock className="size-5 text-warning" aria-hidden />
-      </div>
-      <p className="font-medium">Kein Zugriff</p>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-        {hint ??
-          "Für diesen Bereich fehlt Ihrer Rolle die Berechtigung. Wenden Sie sich bei Bedarf an Ihre Administration."}
+    <div role="alert" className="max-w-2xl py-10">
+      <p className="text-4xl font-medium tracking-[-0.04em]">{t("Kein Zugriff")}</p>
+      <p className="mt-3 max-w-md text-[17px] text-muted-foreground">
+        {hint ?? t("Für diesen Bereich fehlt Ihrer Rolle die Berechtigung. Wenden Sie sich bei Bedarf an Ihre Administration.")}
       </p>
+      <div aria-hidden className="mt-8 space-y-2.5">
+        <div className="flex gap-2">
+          <i className="bar h-6 w-2/5" />
+          <i className="bar h-6 w-1/4" />
+          <i className="bar h-6 flex-1" />
+        </div>
+        <div className="flex gap-2">
+          <i className="bar h-6 w-1/5" />
+          <i className="bar h-6 w-3/5" />
+        </div>
+        <div className="flex gap-2">
+          <i className="bar h-6 w-1/3" />
+          <i className="bar h-6 w-1/6" />
+          <i className="bar h-6 w-1/4" />
+        </div>
+      </div>
     </div>
   );
 }
 
-export function ErrorState({
-  error,
-  onRetry,
-}: {
-  error: unknown;
-  onRetry?: () => void;
-}) {
+export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const { t } = useI18n();
   const e = error instanceof ApiError ? error : null;
   if (e?.forbidden) return <ForbiddenState hint={e.message} />;
   if (e?.status === 404)
-    return (
-      <EmptyState
-        title="Nicht gefunden"
-        hint="Der Eintrag existiert nicht oder gehört nicht zu Ihrem Konto."
-      />
-    );
+    return <EmptyState title={t("Nicht gefunden")} hint={t("Der Eintrag existiert nicht oder gehört nicht zu Ihrem Konto.")} />;
   return (
-    <div
-      role="alert"
-      className="flex flex-col items-center rounded-2xl border border-destructive/30 bg-destructive-soft px-6 py-10 text-center"
-    >
-      <AlertTriangle className="mb-3 size-6 text-destructive" aria-hidden />
-      <p className="font-medium">
-        {e?.message ?? "Die Daten konnten nicht geladen werden."}
+    <div role="alert" className="border-t-2 border-destructive py-8">
+      <p className="text-2xl font-medium tracking-[-0.03em]">
+        <span className="wavy">{t(e?.message ?? "Die Daten konnten nicht geladen werden.")}</span>
       </p>
-      <p className="mt-1 max-w-md text-sm text-muted-foreground">
-        Bitte versuchen Sie es erneut. Besteht das Problem weiter, melden Sie
-        sich beim Support.
+      <p className="mt-3 max-w-md text-[15px] text-muted-foreground">
+        {t("Bitte versuchen Sie es erneut. Besteht das Problem weiter, melden Sie sich beim Support.")}
       </p>
       {onRetry && (
-        <Button variant="outline" className="mt-4" onClick={onRetry}>
-          <RotateCw /> Erneut versuchen
+        <Button variant="outline" className="mt-5" onClick={onRetry}>
+          {t("Erneut versuchen")}
         </Button>
       )}
     </div>

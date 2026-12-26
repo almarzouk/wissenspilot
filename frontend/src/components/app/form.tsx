@@ -21,6 +21,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function Field({
@@ -57,14 +58,14 @@ export function Field({
           {error}
         </p>
       ) : (
-        hint && <p className="text-xs text-muted-foreground">{hint}</p>
+        hint && <p className="text-[13px] text-muted-foreground">{hint}</p>
       )}
     </div>
   );
 }
 
 export const selectClass =
-  "flex h-10 w-full rounded-xl border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+  "field flex h-11 w-full px-3 text-[15px] disabled:opacity-60";
 
 export function errorMessage(e: unknown) {
   if (e instanceof ApiError) {
@@ -147,6 +148,7 @@ export function ActionDialog({
   onConfirm: (reason: string) => Promise<unknown> | void;
   pending?: boolean;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const id = useId();
@@ -202,7 +204,7 @@ export function ActionDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Abbrechen
+              {t("Abbrechen")}
             </Button>
             <SubmitButton
               pending={pending}

@@ -23,12 +23,15 @@ const month = new Intl.DateTimeFormat("de-DE", {
   timeZone: "UTC",
 });
 
-export const money = (cents: number | null | undefined) =>
-  cents == null ? "–" : eur.format(cents / 100);
+export const money = (cents: number | null | undefined, locale = "de") =>
+  cents == null ? "–" : locale === "en" ? new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR" }).format(cents / 100) : eur.format(cents / 100);
+/** Kleine Beträge in Cent, ab einem Euro in Euro */
+export const cents = (c: number, locale = "de") =>
+  c < 100 ? `${c.toLocaleString(tag(locale), { maximumFractionDigits: 2 })} ct` : money(Math.round(c), locale);
 export const number = (n: number | null | undefined) =>
   n == null ? "–" : num.format(n);
-export const percent = (v: number, digits = 0) =>
-  new Intl.NumberFormat("de-DE", {
+export const percent = (v: number, digits = 0, locale = "de") =>
+  new Intl.NumberFormat(tag(locale), {
     style: "percent",
     maximumFractionDigits: digits,
   }).format(v);
@@ -48,15 +51,15 @@ export const fmtDateTime = (v: string | Date | null | undefined) =>
 export const fmtMonth = (v: string) =>
   month.format(new Date(v.slice(0, 7) + "-15T12:00:00Z"));
 
-export function relative(v: string | Date) {
+export function relative(v: string | Date, locale = "de") {
   const diff = (toDate(v).getTime() - Date.now()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat("de-DE", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(tag(locale), { numeric: "auto" });
   const abs = Math.abs(diff);
   if (abs < 60) return rtf.format(Math.round(diff), "second");
   if (abs < 3600) return rtf.format(Math.round(diff / 60), "minute");
   if (abs < 86400) return rtf.format(Math.round(diff / 3600), "hour");
   if (abs < 86400 * 30) return rtf.format(Math.round(diff / 86400), "day");
-  return fmtDate(v);
+  return locale === "en" ? toDate(v).toLocaleDateString("en-GB", { timeZone: "Europe/Berlin" }) : fmtDate(v);
 }
 
 /** Eingabe "12,50" → 1250 Cent */
@@ -75,3 +78,12 @@ export const centsToInput = (c: number | null | undefined) =>
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 export const addDaysIso = (days: number) =>
   new Date(Date.now() + days * 86400_000).toISOString().slice(0, 10);
+
+const noon = (iso: string) => new Date(iso.slice(0, 10) + "T12:00:00Z");
+const tag = (locale: string) => (locale === "en" ? "en-GB" : "de-DE");
+/** „24.12.“ für Achsen */
+export const dayShort = (iso: string, locale = "de") =>
+  new Intl.DateTimeFormat(tag(locale), { day: "numeric", month: "numeric", timeZone: "UTC" }).format(noon(iso));
+/** „Donnerstag, 24. Dezember“ */
+export const dayLong = (iso: string, locale = "de") =>
+  new Intl.DateTimeFormat(tag(locale), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(noon(iso));

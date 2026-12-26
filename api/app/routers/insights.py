@@ -35,6 +35,7 @@ from app.schemas.common import ORM, Page, PageParams, paginate
 from app.services import budget as budget_svc
 from app.services.audit import audit
 from app.services.config import active_config
+from app.services.days import local, window
 from app.services.llm import MODEL_CATALOG
 
 router = APIRouter(prefix="/api/v1", tags=["insights"])
@@ -156,7 +157,7 @@ _STOP = set(
 
 
 def _since(days: int) -> datetime:
-    return datetime.now(UTC) - timedelta(days=days)
+    return window(days)[1]
 
 
 class Overview(BaseModel):
@@ -208,8 +209,10 @@ def overview(days: int = Query(30, ge=1, le=365), db: Session = Depends(get_db),
             Feedback.tenant_id == p.tenant_id, Feedback.created_at >= _since(days)
         )
     ).one()
-    day = func.date_trunc("day", sub.c.created_at)
-    daily = db.execute(select(day, func.count(), func.sum(cast(sub.c.answered, Integer))).group_by(day).order_by(day)).all()
+    day = func.date(local(sub.c.created_at))
+    per_day = {
+        d: (n, int(a or 0)) for d, n, a in db.execute(select(day, func.count(), func.sum(cast(sub.c.answered, Integer))).group_by(day))
+    }
     return Overview(
         questions=total,
         answered_rate=(answered / total) if total else 0,
@@ -218,7 +221,9 @@ def overview(days: int = Query(30, ge=1, le=365), db: Session = Depends(get_db),
         feedback_count=fb[0],
         avg_latency_ms=int(lat),
         widget_questions=int(widget),
-        daily=[{"day": d.date().isoformat(), "questions": n, "answered": int(a or 0)} for d, n, a in daily],
+        daily=[
+            {"day": d.isoformat(), "questions": per_day.get(d, (0, 0))[0], "answered": per_day.get(d, (0, 0))[1]} for d in window(days)[0]
+        ],
     )
 
 

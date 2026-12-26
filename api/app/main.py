@@ -10,7 +10,7 @@ from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.deps import SAFE_METHODS
 from app.core.errors import install_error_handlers, problem
-from app.routers import admin, auth, chat, content, insights, quality, support, widget
+from app.routers import admin, archive, auth, chat, content, insights, quality, support, widget
 
 log = logging.getLogger("wissenspilot.http")
 
@@ -51,7 +51,7 @@ def create_app() -> FastAPI:
         )
         return response
 
-    for r in (auth, admin, content, chat, widget, support, quality, insights):
+    for r in (auth, admin, content, chat, widget, support, quality, insights, archive):
         app.include_router(r.router)
 
     @app.get("/api/health", tags=["health"])

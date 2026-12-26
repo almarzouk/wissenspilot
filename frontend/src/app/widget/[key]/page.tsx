@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUp, Headset, Sparkles } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, type S } from "@/lib/api";
@@ -51,7 +51,9 @@ export default function WidgetPage() {
     }
   }, [key, storeKey]);
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
+    // Nur im Chat scrollen: scrollIntoView würde auch die einbettende Website bewegen.
+    const box = bottom.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [thread.messages.length, busy]);
 
   async function ensureSession() {
@@ -102,64 +104,52 @@ export default function WidgetPage() {
   if (cfg.isError)
     return <p className="p-6 text-sm text-muted-foreground">Dieser Chat ist nicht verfügbar.</p>;
   const c = cfg.data;
-  const accent = c?.accent_color ?? "#17603f";
+  const accent = c?.accent_color ?? "#0f1013";
   const lastBot = [...thread.messages].reverse().find((m) => m.sender === "bot");
   return (
-    <div className="flex h-dvh flex-col bg-card text-sm">
-      <header className="flex items-center gap-3 px-4 py-3 text-white" style={{ background: accent }}>
-        <span className="grid size-8 place-items-center rounded-full bg-white/20">
-          <Sparkles className="size-4" aria-hidden />
-        </span>
-        <div className="min-w-0">
-          <h1 className="truncate font-semibold">{c?.name ?? "Chat"}</h1>
-          <p className="text-xs text-white">Antwortet aus unseren öffentlichen FAQ</p>
-        </div>
+    <div className="flex h-dvh flex-col bg-card text-[16px]">
+      <header className="px-5 py-4 text-white" style={{ background: accent }}>
+        <h1 className="truncate text-[22px] leading-tight font-semibold tracking-[-0.03em]">{c?.name ?? "Chat"}</h1>
+        <p className="mt-0.5 text-[14px] text-white">Antwortet aus unseren öffentlichen FAQ</p>
       </header>
-      <main className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+      <main className="flex-1 space-y-5 overflow-y-auto px-5 py-5" aria-live="polite">
         {c && (
-          <div className="rounded-2xl rounded-tl-md bg-secondary px-3 py-2">
-            <p>{c.greeting}</p>
-          </div>
+          <p className="text-[18px] leading-snug">{c.greeting}</p>
         )}
         {thread.messages.map((m) => (
-          <div key={m.id} className={cn("flex", m.sender === "visitor" ? "justify-end" : "justify-start")}>
-            <div
-              className={cn(
-                "max-w-[85%] rounded-2xl px-3 py-2",
-                m.sender === "visitor" && "rounded-br-md text-white",
-                m.sender === "bot" && "rounded-tl-md bg-secondary",
-                m.sender === "agent" && "rounded-tl-md border-2 bg-card",
-                m.sender === "system" && "bg-transparent px-0 text-xs text-muted-foreground italic",
-              )}
-              style={m.sender === "visitor" ? { background: accent } : m.sender === "agent" ? { borderColor: accent } : undefined}
-            >
-              {m.sender === "agent" && <p className="mb-0.5 text-[11px] font-semibold">Kundenservice</p>}
-              <p className="whitespace-pre-wrap">{m.content}</p>
-              {m.citations.length > 0 && (
-                <ul className="mt-1.5 space-y-0.5 border-t pt-1.5 text-[11px] text-muted-foreground">
-                  {m.citations.map((x, i) => (
-                    <li key={i}>
-                      [{String(x.marker)}] {String(x.title)}, S. {String(x.page)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+          <div key={m.id} className={cn(m.sender === "visitor" && "ml-10 bg-secondary px-4 py-2.5")}>
+            {m.sender === "agent" && (
+              <p className="mb-1 text-[14px] font-semibold">
+                <span className="hl">Kundenservice</span>
+              </p>
+            )}
+            <p className={cn("leading-relaxed whitespace-pre-wrap", m.sender === "visitor" && "font-medium", m.sender === "system" && "text-[14px] text-muted-foreground")}>
+              {m.sender === "bot" && m.answered && m.citations.length > 0 ? <span className="hl hl-lines">{m.content}</span> : m.content}
+            </p>
+            {m.citations.length > 0 && (
+              <ul className="mt-2 space-y-0.5 text-[13px] text-muted-foreground">
+                {m.citations.map((x, i) => (
+                  <li key={i}>
+                    [{String(x.marker)}] {String(x.title)}, Seite {String(x.page)}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ))}
-        {busy && <p className="text-xs text-muted-foreground">Antwort wird gesucht …</p>}
+        {busy && <p className="text-[15px] text-muted-foreground">Antwort wird gesucht …</p>}
         {error && (
-          <p role="alert" className="rounded-xl bg-destructive-soft px-3 py-2 text-xs text-destructive">
+          <p role="alert" className="text-[15px] text-destructive">
             {error}
           </p>
         )}
         {c?.handover_enabled && !thread.handover_status && (lastBot ? !lastBot.answered || handoverForm : handoverForm) && (
-          <form onSubmit={handover} className="space-y-2 rounded-2xl border p-3">
+          <form onSubmit={handover} className="space-y-3 border-t-2 border-foreground pt-3">
             <p className="font-medium">An den Kundenservice übergeben</p>
             <input
               aria-label="Ihr Name"
               placeholder="Ihr Name (optional)"
-              className="w-full rounded-lg border px-2 py-1.5"
+              className="field h-11 w-full px-3"
               value={contact.name}
               onChange={(e) => setContact({ ...contact, name: e.target.value })}
             />
@@ -167,22 +157,22 @@ export default function WidgetPage() {
               aria-label="E-Mail für Rückfragen"
               type="email"
               placeholder="E-Mail für Rückfragen (optional)"
-              className="w-full rounded-lg border px-2 py-1.5"
+              className="field h-11 w-full px-3"
               value={contact.email}
               onChange={(e) => setContact({ ...contact, email: e.target.value })}
             />
-            <button type="submit" className="w-full rounded-lg px-3 py-1.5 font-medium text-white" style={{ background: accent }}>
+            <button type="submit" className="min-h-11 w-full px-3 font-medium text-white" style={{ background: accent }}>
               Mitarbeiter/in anfragen
             </button>
           </form>
         )}
         {thread.handover_status && thread.handover_status !== "closed" && (
-          <p className="text-center text-xs text-muted-foreground">Ihre Anfrage liegt beim Kundenservice. Antworten erscheinen hier.</p>
+          <p className="text-[14px] text-muted-foreground">Ihre Anfrage liegt beim Kundenservice. Antworten erscheinen hier.</p>
         )}
         <div ref={bottom} />
       </main>
-      <form onSubmit={send} className="border-t p-3">
-        <div className="flex items-center gap-2 rounded-xl border px-2 focus-within:ring-2 focus-within:ring-ring">
+      <form onSubmit={send} className="border-t-2 border-foreground px-5 pt-1 pb-3">
+        <div className="flex items-center gap-2 border-b focus-within:border-ring">
           <label htmlFor="w-input" className="sr-only">
             Ihre Frage
           </label>
@@ -192,23 +182,23 @@ export default function WidgetPage() {
             maxLength={500}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ihre Frage …"
-            className="h-10 flex-1 bg-transparent outline-none"
+            className="h-13 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
           />
           <button
             type="submit"
             disabled={input.trim().length < 2 || busy}
             aria-label="Senden"
-            className="grid size-8 place-items-center rounded-lg text-white disabled:opacity-40"
+            className="grid size-10 place-items-center text-white disabled:opacity-40"
             style={{ background: accent }}
           >
-            <ArrowUp className="size-4" aria-hidden />
+            <ArrowUp className="size-5" aria-hidden />
           </button>
         </div>
-        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+        <div className="mt-2 flex items-start justify-between gap-3 text-[12px] leading-snug text-muted-foreground">
           <span>{c?.disclosure}</span>
           {c?.handover_enabled && !thread.handover_status && !handoverForm && (
-            <button type="button" onClick={() => setHandoverForm(true)} className="inline-flex shrink-0 items-center gap-1 hover:underline">
-              <Headset className="size-3" aria-hidden /> Mensch
+            <button type="button" onClick={() => setHandoverForm(true)} className="shrink-0 text-[14px] font-medium text-foreground underline decoration-[1.5px] underline-offset-4">
+              Mit Menschen sprechen
             </button>
           )}
         </div>

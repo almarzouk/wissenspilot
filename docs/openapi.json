@@ -5177,6 +5177,136 @@
     }
    }
   },
+  "/api/v1/dashboard/archive": {
+   "get": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Archive",
+    "description": "Editors see the whole archive with its groups, everybody else only what retrieval would let them read.",
+    "operationId": "archive_api_v1_dashboard_archive_get",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 180,
+       "minimum": 7,
+       "default": 30,
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Archive"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analytics/questions": {
+   "get": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Logged Questions",
+    "description": "The single questions behind a day or a document. The log holds no person, so none can be shown.",
+    "operationId": "logged_questions_api_v1_analytics_questions_get",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 365,
+       "minimum": 1,
+       "default": 30,
+       "title": "Days"
+      }
+     },
+     {
+      "name": "day",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day"
+      }
+     },
+     {
+      "name": "document_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LoggedQuestion"
+         },
+         "title": "Response Logged Questions Api V1 Analytics Questions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/health": {
    "get": {
     "tags": [
@@ -5297,6 +5427,291 @@
      "request_count"
     ],
     "title": "ApiKeyOut"
+   },
+   "Archive": {
+    "properties": {
+     "days": {
+      "items": {
+       "type": "string",
+       "format": "date"
+      },
+      "type": "array",
+      "title": "Days"
+     },
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/ArchiveGroup"
+      },
+      "type": "array",
+      "title": "Groups"
+     },
+     "collections": {
+      "items": {
+       "$ref": "#/components/schemas/ArchiveCollection"
+      },
+      "type": "array",
+      "title": "Collections"
+     },
+     "documents": {
+      "items": {
+       "$ref": "#/components/schemas/ArchiveDocument"
+      },
+      "type": "array",
+      "title": "Documents"
+     },
+     "my_questions": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "My Questions"
+     },
+     "questions": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Questions"
+     },
+     "answered": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered"
+     },
+     "channels": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "items": {
+          "type": "integer"
+         },
+         "type": "array"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Channels"
+     },
+     "hours": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ArchiveHour"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hours"
+     }
+    },
+    "type": "object",
+    "required": [
+     "days",
+     "groups",
+     "collections",
+     "documents",
+     "my_questions"
+    ],
+    "title": "Archive"
+   },
+   "ArchiveCollection": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "public": {
+      "type": "boolean",
+      "title": "Public"
+     },
+     "group_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Group Ids"
+     },
+     "documents": {
+      "type": "integer",
+      "title": "Documents"
+     },
+     "hits": {
+      "type": "integer",
+      "title": "Hits"
+     },
+     "daily": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Daily"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "description",
+     "public",
+     "group_ids",
+     "documents",
+     "hits",
+     "daily"
+    ],
+    "title": "ArchiveCollection"
+   },
+   "ArchiveDocument": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "collection_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Collection Id"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "pages": {
+      "type": "integer",
+      "title": "Pages"
+     },
+     "group_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Group Ids"
+     },
+     "hits": {
+      "type": "integer",
+      "title": "Hits"
+     },
+     "last_hit": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Hit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "collection_id",
+     "status",
+     "pages",
+     "group_ids",
+     "hits",
+     "last_hit"
+    ],
+    "title": "ArchiveDocument"
+   },
+   "ArchiveGroup": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "members": {
+      "type": "integer",
+      "title": "Members"
+     },
+     "everyone": {
+      "type": "boolean",
+      "title": "Everyone"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "members",
+     "everyone"
+    ],
+    "title": "ArchiveGroup"
+   },
+   "ArchiveHour": {
+    "properties": {
+     "weekday": {
+      "type": "integer",
+      "title": "Weekday"
+     },
+     "hour": {
+      "type": "integer",
+      "title": "Hour"
+     },
+     "questions": {
+      "type": "integer",
+      "title": "Questions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "weekday",
+     "hour",
+     "questions"
+    ],
+    "title": "ArchiveHour"
    },
    "ArticleIn": {
     "properties": {
@@ -7455,6 +7870,35 @@
      "finished_at"
     ],
     "title": "JobOut"
+   },
+   "LoggedQuestion": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "answered": {
+      "type": "boolean",
+      "title": "Answered"
+     },
+     "channel": {
+      "type": "string",
+      "title": "Channel"
+     },
+     "asked_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Asked At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question",
+     "answered",
+     "channel",
+     "asked_at"
+    ],
+    "title": "LoggedQuestion"
    },
    "LoginIn": {
     "properties": {

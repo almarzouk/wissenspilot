@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import "@fontsource-variable/onest";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { DemoBanner } from "@/components/app/demo-banner";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17603f",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -32,7 +32,7 @@ export default function RootLayout({
       <body className="min-h-dvh">
         <a
           href="#inhalt"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2 focus:shadow"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-mark focus:px-4 focus:py-3 focus:font-medium"
         >
           Zum Inhalt springen
         </a>

@@ -145,13 +145,13 @@ export default function DocumentPage() {
             }
           />
           {d.injection_flags > 0 && (
-            <p className="mb-6 flex items-start gap-2 rounded-2xl border border-destructive/30 bg-destructive-soft p-4 text-sm text-destructive" role="alert">
+            <p className="mb-8 flex items-start gap-2 text-[16px] text-destructive" role="alert">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
               {d.injection_flags} Abschnitt(e) enthalten Formulierungen, die wie Anweisungen an eine KI aussehen. Sie werden nur als
               Daten an das Modell übergeben und sind unten markiert.
             </p>
           )}
-          <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+          <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[1fr_340px]">
             <Panel title="Abschnitte im Index" description="So wird das Dokument für die Suche zerlegt (überschriftenbasiert, mit Überlappung).">
               {d.status !== "ready" ? (
                 <p className="text-sm text-muted-foreground">
@@ -160,15 +160,17 @@ export default function DocumentPage() {
               ) : (
                 <QueryView query={chunks}>
                   {(cs) => (
-                    <ol className="space-y-3">
+                    <ol className="divide-y">
                       {cs.map((c) => (
-                        <li key={c.id} className={`rounded-xl border p-3 ${c.flagged_injection ? "border-destructive/40 bg-destructive-soft" : ""}`}>
-                          <p className="text-xs text-muted-foreground tabular">
-                            #{c.ordinal + 1} · Seite {c.page}
+                        <li key={c.id} className="py-5 first:pt-1">
+                          <p className="text-[14px] text-muted-foreground">
+                            Abschnitt {c.ordinal + 1} · Seite {c.page}
                             {c.heading ? ` · ${c.heading}` : ""} · {c.token_count} Wörter
-                            {c.flagged_injection ? " · Injection-Verdacht" : ""}
+                            {c.flagged_injection && <span className="font-medium text-destructive"> · Injection-Verdacht</span>}
                           </p>
-                          <p className="mt-1 text-sm whitespace-pre-wrap">{c.content}</p>
+                          <p className="mt-1.5 text-[17px] leading-[1.7] whitespace-pre-wrap">
+                            <span className={c.flagged_injection ? "wavy" : undefined}>{c.content}</span>
+                          </p>
                         </li>
                       ))}
                     </ol>
@@ -176,7 +178,7 @@ export default function DocumentPage() {
                 </QueryView>
               )}
             </Panel>
-            <div className="space-y-6">
+            <div className="space-y-12">
               <Panel title="Details">
                 <KeyValues
                   className="sm:grid-cols-1"
@@ -217,7 +219,7 @@ export default function DocumentPage() {
                     {d.errors.map((e, i) => (
                       <li key={i}>
                         <span className="font-medium">{e.stage}:</span> {e.message}
-                        <span className="block text-xs text-muted-foreground">{fmtDateTime(e.created_at)}</span>
+                        <span className="block text-[13px] text-muted-foreground">{fmtDateTime(e.created_at)}</span>
                       </li>
                     ))}
                   </ul>

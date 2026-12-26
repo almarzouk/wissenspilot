@@ -71,7 +71,7 @@ function Retention() {
         {row("retrieval_log_days", "Suchprotokoll (Tage)", "Anonyme Fragen für Analysen")}
         {row("audit_days", "Audit-Log (Tage)", "Mindestens 180 Tage")}
       </div>
-      <p className="text-xs text-muted-foreground">Die Löschung läuft täglich um 2:15 Uhr.</p>
+      <p className="text-[14px] text-muted-foreground">Die Löschung läuft täglich um 2:15 Uhr.</p>
       <SubmitButton pending={save.isPending}>Speichern</SubmitButton>
     </form>
   );
@@ -95,10 +95,10 @@ function ApiKeys() {
         API-Schlüssel erlauben nur <code>POST /api/v1/ask</code> mit den Berechtigungen der Person, die ihn erstellt hat.
       </p>
       {secret && (
-        <div className="rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm">
+        <div className="bg-mark p-4 text-[15px]">
           <p className="font-medium text-warning">Nur jetzt sichtbar, bitte sicher speichern:</p>
           <div className="mt-2 flex items-center gap-2">
-            <code className="flex-1 truncate rounded bg-card px-2 py-1 font-mono text-xs">{secret}</code>
+            <code className="flex-1 truncate bg-white px-2 py-1 font-mono text-[14px]">{secret}</code>
             <Button
               size="icon"
               variant="outline"
@@ -131,17 +131,17 @@ function ApiKeys() {
       </FormDialog>
       <QueryView query={q} loading={<LoadingState rows={2} />} empty={<p className="text-sm text-muted-foreground">Keine Schlüssel.</p>}>
         {(keys) => (
-          <ul className="divide-y rounded-xl border text-sm">
+          <ul className="divide-y border-t text-[16px]">
             {keys.map((k) => (
               <li key={k.id} className="flex flex-wrap items-center gap-3 px-3 py-2">
                 <KeyRound className="size-4 text-muted-foreground" aria-hidden />
                 <span className="font-medium">{k.name}</span>
-                <code className="text-xs text-muted-foreground">{k.prefix}…</code>
-                <span className="text-xs text-muted-foreground">
+                <code className="text-[14px] text-muted-foreground">{k.prefix}…</code>
+                <span className="text-[14px] text-muted-foreground">
                   {number(k.request_count)} Anfragen · zuletzt {fmtDateTime(k.last_used_at)}
                 </span>
                 {k.revoked_at ? (
-                  <span className="ml-auto text-xs text-destructive">widerrufen</span>
+                  <span className="ml-auto text-[14px] text-destructive">widerrufen</span>
                 ) : (
                   <span className="ml-auto">
                     <ActionDialog

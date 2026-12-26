@@ -1,0 +1,153 @@
+/* Charts and dashboard parts. Colours, radius and type come from the product: set the variables below in :root. */
+@layer components {
+  :root {
+    --viz-surface: #fff;
+    --viz-ink: #0f1013;
+    --viz-muted: #555961;
+    --viz-quiet: #0f1013;
+    --viz-line: #e1e3e7;
+    --viz-hover: #fdfac4;
+    --viz-track: #eceef0;
+    --viz-1: #0f1013;
+    --viz-2: #2546e6;
+    --viz-3: #00875a;
+    --viz-4: #d98200;
+    --viz-5: #c4122a;
+    --viz-6: #6d727b;
+    --viz-good: #0a6b3c;
+    --viz-warn: #8a4b00;
+    --viz-bad: #c4122a;
+    --viz-now: var(--viz-bad);
+    --viz-tip: #0f1013;
+    --viz-tip-ink: #fff;
+    --viz-radius: 0;
+    --viz-pad: 0px;
+    --viz-shadow: none;
+    --viz-edge: 0;
+    --viz-on: var(--viz-ink); /* selected choice */
+    --viz-on-ink: #fff;
+  }
+
+  .vz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Panels */
+  .vz-panel { display: flex; flex-direction: column; min-width: 0; background: var(--viz-surface); color: var(--viz-ink); border-top: 2px solid var(--viz-ink); padding: 14px 0 0; }
+  .vz-panel > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 20px; margin-bottom: 16px; }
+  .vz-panel > header h2 { font-size: 1.375rem; font-weight: 560; line-height: 1.2; letter-spacing: -0.025em; }
+  .vz-panel > header p { color: var(--viz-muted); font-size: 0.9375rem; margin-top: 4px; }
+  .vz-panel-side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .vz-swap { font-size: 0.875rem; font-weight: 500; color: var(--viz-ink); padding: 5px 2px; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; }
+  .vz-swap:hover, .vz-swap[aria-pressed='true'] { background: var(--mark); }
+  .vz-table { overflow: auto; max-height: 340px; }
+  .vz-table table { width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+  .vz-table th { position: sticky; top: 0; background: var(--viz-surface); text-align: start; font-weight: 600; color: var(--viz-muted); }
+  .vz-table th, .vz-table td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--viz-line); }
+  .vz-table th:not(:first-child), .vz-table td:not(:first-child) { text-align: end; }
+
+  /* Figures */
+  .vz-fig { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; text-align: start; color: var(--viz-ink); padding: 14px 0 6px; }
+  .vz-fig-label { font-size: 0.9375rem; color: var(--viz-muted); }
+  .vz-fig-value { align-self: flex-start; font-size: clamp(2.25rem, 1.4rem + 2vw, 3.375rem); font-weight: 520; letter-spacing: -0.05em; line-height: 1; }
+  .vz-fig-value > span { padding: 0 0.12em 0.02em 0.02em; margin-inline-start: -0.02em; }
+  .vz-fig-note { font-size: 0.875rem; color: var(--viz-muted); min-height: 1.4em; }
+  .vz-fig.vz-bad .vz-fig-note { color: var(--viz-bad); font-weight: 550; }
+
+  /* Choices */
+  .vz-choice { position: relative; display: inline-flex; flex-wrap: wrap; gap: 2px 4px; max-width: 100%; }
+  .vz-choice button { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 12px; font-size: 0.9375rem; font-weight: 500; color: var(--viz-muted); white-space: nowrap; cursor: pointer; transition: color 0.15s, background-size 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); background: linear-gradient(101deg, transparent 4px, var(--mark) 5px, var(--mark) calc(100% - 5px), transparent calc(100% - 4px)) no-repeat 0 50% / 0% 28px; }
+  .vz-choice button:hover { color: var(--viz-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+  .vz-choice button[aria-pressed='true'] { background-size: 100% 28px; color: var(--viz-ink); font-weight: 600; text-decoration: none; }
+  .vz-choice small { font-size: 0.8125rem; }
+
+  .vz-live { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; font-weight: 500; color: var(--viz-muted); padding: 7px 0; cursor: pointer; white-space: nowrap; }
+  .vz-live:hover { text-decoration: underline; text-underline-offset: 4px; color: var(--viz-ink); }
+  .vz-live i { width: 2px; height: 1.05em; background: var(--viz-ink); animation: vz-caret 1.2s steps(1) infinite; }
+  .vz-live.vz-on i { width: 10px; background: var(--mark); }
+  @keyframes vz-caret { 50% { opacity: 0; } }
+
+  /* Trend */
+  .vz-chart { min-width: 0; transition: opacity 0.2s; }
+  .vz-busy { opacity: 0.45; }
+  .vz-plot { position: relative; }
+  .vz-plot svg { display: block; overflow: visible; }
+  .vz-grid { stroke: var(--viz-line); }
+  .vz-base { stroke: var(--viz-quiet); }
+  .vz-tick { fill: var(--viz-muted); font-size: 12px; }
+  .vz-bar { transition: d 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .vz-band { fill: var(--viz-hover); }
+  .vz-hit { position: absolute; inset: 0; border-radius: 8px; touch-action: pan-y; }
+  .vz-can { cursor: pointer; }
+  .vz-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8125rem; color: var(--viz-muted); margin-bottom: 10px; }
+  .vz-legend li { display: flex; align-items: center; gap: 7px; }
+  .vz-box { width: 13px; height: 13px; border-radius: 1px; }
+
+  .vz-tip { position: absolute; z-index: 20; pointer-events: none; min-width: 120px; max-width: 260px; background: var(--viz-tip); color: var(--viz-tip-ink); border-radius: 3px; padding: 10px 14px; font-size: 0.875rem; line-height: 1.45; }
+  .vz-tip p { color: #c9ccd2; margin-bottom: 4px; }
+  .vz-tip div { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .vz-tip div i { flex: none; align-self: center; width: 11px; height: 11px; outline: 1px solid #fff; }
+  .vz-tip b { font-weight: 650; }
+  .vz-tip div span { color: #c9ccd2; }
+  .vz-tip .vz-sum i { visibility: hidden; }
+  .vz-tip .vz-sum { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgb(255 255 255 / 0.18); }
+
+  .vz-off { color: var(--viz-muted); }
+  i.vz-off, .vz-off i { opacity: 0.3; }
+
+  /* Split bar */
+  .vz-split-bar { display: flex; gap: 2px; height: 24px; margin-bottom: 14px; }
+  .vz-split-bar i { flex-basis: 0; min-width: 3px; border-radius: 1px; transition: flex-grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
+  .vz-split li { transition: opacity 0.2s; }
+  .vz-split li > * { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 3.2em; gap: 10px; align-items: center; text-align: start; padding: 7px 10px; margin-inline: -10px; border-radius: 2px; width: calc(100% + 20px); font-size: 0.9375rem; }
+  .vz-split button { cursor: pointer; }
+  .vz-split button:hover, .vz-split button[aria-pressed='true'] { background: var(--viz-hover); }
+  .vz-split li i { width: 12px; height: 12px; border-radius: 1px; }
+  .vz-split b, .vz-split small { text-align: end; }
+  .vz-split b { font-weight: 620; }
+  .vz-split small { color: var(--viz-muted); font-size: 0.8125rem; }
+
+  /* Heat map */
+  .vz-heat-scroll { position: relative; overflow-x: auto; padding: 2px; }
+  .vz-heat table { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: 0.75rem; color: var(--viz-muted); }
+  .vz-heat th { font-weight: 500; white-space: nowrap; text-align: center; }
+  .vz-heat th[scope='row'] { text-align: start; padding-inline-end: 8px; }
+  .vz-heat td > * { display: block; width: 100%; min-width: 16px; height: 28px; border-radius: 1px; background: var(--viz-track); transition: scale 0.15s; }
+  @media (width < 680px) {
+    .vz-heat table { border-spacing: 2px; font-size: 0.6875rem; }
+    .vz-heat th[scope='row'] { padding-inline-end: 4px; }
+    .vz-heat td > * { min-width: 8px; }
+    .vz-heat table:has(thead th:nth-child(18)) thead th:nth-child(2n + 3) { visibility: hidden; } /* long days: every second hour is named */
+  }
+  .vz-heat td.vz-lift > * { outline: 3px solid var(--mark); box-shadow: 0 0 0 5px var(--viz-ink); position: relative; z-index: 1; }
+  .vz-heat button { cursor: pointer; }
+  .vz-heat-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 10px; font-size: 0.8125rem; color: var(--viz-muted); min-height: 1.4em; }
+  .vz-heat-foot > :first-child { color: var(--viz-ink); font-weight: 550; }
+  .vz-heat-scale { display: inline-flex; align-items: center; gap: 8px; }
+  .vz-heat-scale i { width: 96px; height: 10px; background: linear-gradient(90deg, color-mix(in oklab, var(--viz-heat, var(--viz-1)) 6%, var(--viz-surface)), var(--viz-heat, var(--viz-1))); }
+
+  /* Sheet */
+  .vz-sheet { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(480px, 100vw); height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--viz-surface); color: var(--viz-ink); border-inline-start: 2px solid var(--viz-ink); }
+  .vz-sheet::backdrop { background: rgb(15 16 19 / 0.5); }
+  .vz-sheet[open] { animation: vz-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .vz-sheet > div { display: flex; flex-direction: column; height: 100%; }
+  .vz-sheet header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 24px 24px 16px; border-bottom: 2px solid var(--viz-ink); }
+  .vz-sheet header h2 { font-size: 1.625rem; font-weight: 560; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: anywhere; }
+  .vz-sheet header p { color: var(--viz-muted); font-size: 0.875rem; margin-top: 4px; }
+  .vz-sheet header button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px 0 0; cursor: pointer; }
+  .vz-sheet header button:hover { background: var(--viz-hover); }
+  .vz-sheet-body { flex: 1; overflow: auto; padding: 8px 24px 24px; }
+  .vz-sheet footer { padding: 16px 24px; border-top: 1px solid var(--viz-line); }
+  @keyframes vz-in { from { translate: 48px 0; opacity: 0; } }
+  @media (width < 640px) {
+    .vz-sheet { inset: auto 0 0 0; width: 100vw; height: min(86dvh, 720px); border-inline-start: 0; border-top: 2px solid var(--viz-ink); }
+    @keyframes vz-in { from { translate: 0 60px; opacity: 0; } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vz-live i { animation: none; }
+    [class^='vz-'], [class*=' vz-'] { transition: none; animation: none; }
+  }
+  @media (forced-colors: active) {
+    .vz-split-bar i { forced-color-adjust: none; }
+    .vz-choice button[aria-pressed='true'] { outline: 2px solid Highlight; }
+  }
+}

@@ -1,57 +1,29 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Building2, Headset, PenLine, ShieldCheck, TrendingUp, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { errorMessage } from "@/components/app/form";
 import { api } from "@/lib/api";
 import { homeFor, meQueryKey, type Me } from "@/lib/session";
 
-export const DEMO_ROLES = [
-  {
-    role: "admin",
-    label: "Administration",
-    who: "Sabine Hollmann, IT & Organisation",
-    text: "Nutzer, Gruppen, Kosten, Analysen, Widget, Audit-Log",
-    icon: ShieldCheck,
-  },
-  {
-    role: "redaktion",
-    label: "Wissensredaktion",
-    who: "Jonas Peters, Qualitätsmanagement",
-    text: "Dokumente, Sammlungen, Berechtigungen, Qualitätstests",
-    icon: PenLine,
-  },
-  {
-    role: "support",
-    label: "Kundenservice",
-    who: "Leonie Arslan, Service-Center",
-    text: "Übergaben aus dem Website-Chat, Antwortvorlagen, Artikel",
-    icon: Headset,
-  },
-  {
-    role: "personal",
-    label: "Personalabteilung",
-    who: "Miriam Kaya, HR",
-    text: "Sieht vertrauliche Personal-Richtlinien im Assistenten",
-    icon: Users,
-  },
-  {
-    role: "vertrieb",
-    label: "Vertrieb",
-    who: "Tobias Wendt, Außendienst",
-    text: "Gleiche Fragen, aber ohne Zugriff auf Personal-Unterlagen",
-    icon: TrendingUp,
-  },
-  {
-    role: "kessling",
-    label: "Zweiter Mandant",
-    who: "Kessling Logistik GmbH",
-    text: "Eigene Daten, Budget aufgebraucht: zeigt Mandantentrennung",
-    icon: Building2,
-  },
-] as const;
+export interface DemoRole {
+  role: "admin" | "redaktion" | "support" | "personal" | "vertrieb" | "kessling";
+  label: string;
+  who: string;
+  text: string;
+  /** Erste Seite nach dem Klick, wenn sie von der üblichen Startseite abweicht */
+  start?: string;
+}
+
+export const DEMO_ROLES: readonly DemoRole[] = [
+  { role: "admin", label: "Administration", who: "Sabine Hollmann, IT & Organisation", text: "Archiv, Fragen, Lücken, Kosten" },
+  { role: "redaktion", label: "Wissensredaktion", who: "Jonas Peters, Qualitätsmanagement", text: "Dokumente, Rechte, Qualitätstests", start: "/uebersicht" },
+  { role: "support", label: "Kundenservice", who: "Leonie Arslan, Service-Center", text: "Wartende Anfragen vom Website-Chat" },
+  { role: "personal", label: "Personalabteilung", who: "Miriam Kaya, HR", text: "Liest auch vertrauliche Richtlinien" },
+  { role: "vertrieb", label: "Vertrieb", who: "Tobias Wendt, Außendienst", text: "Gleiche Fragen, andere Rechte" },
+  { role: "kessling", label: "Zweiter Mandant", who: "Kessling Logistik GmbH", text: "Eigene Daten, Budget verbraucht" },
+];
 
 export function useDemoLogin() {
   const router = useRouter();
@@ -63,8 +35,9 @@ export function useDemoLogin() {
     setError(null);
     try {
       const me = await api<Me>("/auth/demo", { method: "POST", body: { role } });
+      qc.clear();
       qc.setQueryData(meQueryKey, me);
-      router.replace(homeFor());
+      router.replace(DEMO_ROLES.find((r) => r.role === role)?.start ?? homeFor(me));
     } catch (e) {
       setError(errorMessage(e));
       setBusy(null);

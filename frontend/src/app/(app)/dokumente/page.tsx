@@ -89,7 +89,7 @@ function UploadDialog({ collections, defaultCollection }: { collections: S<"Coll
             <Input id="u-title" value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
           <div
-            className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center"
+            className="flex flex-col items-center gap-2 border-2 border-dashed border-foreground p-7 text-center"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -97,7 +97,7 @@ function UploadDialog({ collections, defaultCollection }: { collections: S<"Coll
               if (f) setFile(f);
             }}
           >
-            <FileUp className="size-6 text-primary" aria-hidden />
+            <FileUp className="size-7" aria-hidden />
             <p className="text-sm">{file ? file.name : "Datei hierher ziehen oder auswählen"}</p>
             <Button type="button" variant="outline" size="sm" onClick={() => input.current?.click()}>
               Datei auswählen
@@ -152,7 +152,7 @@ function Documents() {
       cell: (d) => (
         <span className="block min-w-0">
           <span className="block truncate font-medium">{d.title}</span>
-          <span className="block truncate text-xs text-muted-foreground">
+          <span className="block truncate text-[14px] text-muted-foreground">
             {d.filename} · {MIME_LABEL[d.mime_type] ?? d.mime_type}
             {d.source_kind === "sharepoint" ? " · SharePoint" : d.source_kind === "article" ? " · Artikel" : ""}
           </span>

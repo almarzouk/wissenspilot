@@ -52,17 +52,17 @@ export default function Canned() {
       />
       <QueryView query={q} empty={<EmptyState title="Noch keine Vorlagen" />}>
         {(list) => (
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-x-14 md:grid-cols-2">
             {list.map((c) => (
-              <li key={c.id} className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
+              <li key={c.id} className="border-t-2 border-foreground pt-4 pb-9">
                 <div className="flex items-start gap-2">
-                  <p className="flex-1 font-semibold">{c.title}</p>
-                  {c.shortcut && <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">/{c.shortcut}</code>}
+                  <h2 className="flex-1 text-[22px] leading-tight font-semibold tracking-[-0.03em]">{c.title}</h2>
+                  {c.shortcut && <code className="hl font-sans text-[15px]">/{c.shortcut}</code>}
                   <Button variant="ghost" size="sm" aria-label={`Vorlage ${c.title} löschen`} onClick={() => remove.mutate(c.id)}>
                     <Trash2 />
                   </Button>
                 </div>
-                <p className="mt-2 text-sm whitespace-pre-wrap text-muted-foreground">{c.body}</p>
+                <p className="mt-2 text-[17px] leading-[1.65] whitespace-pre-wrap">{c.body}</p>
               </li>
             ))}
           </ul>

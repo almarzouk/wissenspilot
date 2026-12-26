@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, ChevronDown, FlaskConical, Play, Plus, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronDown, Play, Plus, XCircle } from "lucide-react";
 import { Suspense, useState } from "react";
 import { BarChart } from "@/components/app/bar-chart";
 import { Field, FormDialog, useAction } from "@/components/app/form";
@@ -97,23 +97,23 @@ function Configs() {
       actions={setId ? <ProposeConfig setId={setId} active={active} /> : null}
       bodyClassName="p-0"
     >
-      <QueryView query={q} loading={<LoadingState className="p-5" rows={3} />}>
+      <QueryView query={q} loading={<LoadingState rows={3} />}>
         {(list) => (
           <ul className="divide-y">
             {list.map((c) => (
-              <li key={c.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center">
+              <li key={c.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-medium">
                     Version {c.version} <StatusBadge map={CONFIG_STATUS} value={c.status} />
                   </p>
                   <p className="text-sm text-muted-foreground tabular">
-                    Abschnitte {c.chunk_size}/{c.chunk_overlap} Wörter · {c.top_k} Quellen · Relevanz ≥ {c.min_score.toFixed(2)}
+                    Abschnitte {c.chunk_size}/{c.chunk_overlap} Wörter · {c.top_k} Quellen · Relevanz ≥ {c.min_score.toLocaleString("de-DE")}
                     {c.note ? ` · ${c.note}` : ""}
                   </p>
                   {c.decision && <p className="mt-1 text-sm">{c.decision}</p>}
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm tabular">Trefferquote {pct(c.hit_rate)}</span>
+                  <span className="text-[15px]">Trefferquote {pct(c.hit_rate)}</span>
                   {c.status !== "active" && c.status !== "evaluating" && c.status !== "rejected" && (
                     <Button variant="outline" size="sm" onClick={() => activate.mutate(c.id)}>
                       Aktivieren
@@ -136,10 +136,10 @@ function RunDetail({ id }: { id: string }) {
   if (q.isPending) return <LoadingState rows={3} />;
   if (!q.data) return null;
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
         <caption className="sr-only">Ergebnisse pro Frage</caption>
-        <thead className="text-left text-xs text-muted-foreground uppercase">
+        <thead className="text-left text-[14px] text-muted-foreground">
           <tr>
             <th className="py-2 pr-3 font-medium">Frage</th>
             <th className="py-2 pr-3 font-medium">Erwartete Quelle</th>
@@ -189,18 +189,16 @@ function Runs() {
   return (
     <div className="space-y-6">
       {trend.data && trend.data.length > 0 && (
-        <Panel title="Trefferquote im Zeitverlauf">
-          <BarChart
-            title="Trefferquote je Testlauf"
-            valueLabel="Trefferquote"
-            format={(v) => percent(v)}
-            data={trend.data.map((t) => ({
-              label: `${fmtDateTime(t.at)} · v${t.config_version}`,
-              short: `v${t.config_version}`,
-              value: t.hit_rate,
-            }))}
-          />
-        </Panel>
+        <BarChart
+          title="Trefferquote je Testlauf"
+          valueLabel="Trefferquote"
+          format={(v) => percent(v)}
+          data={trend.data.map((t) => ({
+            label: `${fmtDateTime(t.at)} · v${t.config_version}`,
+            short: `v${t.config_version}`,
+            value: t.hit_rate,
+          }))}
+        />
       )}
       <Panel
         title="Testläufe"
@@ -212,29 +210,29 @@ function Runs() {
         }
         bodyClassName="p-0"
       >
-        <QueryView query={q} loading={<LoadingState className="p-5" rows={3} />}>
+        <QueryView query={q} loading={<LoadingState rows={3} />}>
           {(runs) => (
             <ul className="divide-y">
               {runs.map((r) => (
                 <li key={r.id}>
                   <button
                     type="button"
-                    className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-left hover:bg-accent/50"
+                    className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 py-4 text-left hover:bg-accent"
                     aria-expanded={open === r.id}
                     onClick={() => setOpen(open === r.id ? null : r.id)}
                   >
                     <StatusBadge map={RUN_STATUS} value={r.status} />
                     <span className="font-medium">Version {r.config_version}</span>
-                    <span className="text-sm tabular">Treffer {pct(r.hit_rate)}</span>
-                    <span className="text-sm tabular">MRR {r.mrr == null ? "–" : r.mrr.toFixed(2)}</span>
-                    <span className="text-sm tabular">Keine-Antwort {pct(r.no_answer_accuracy)}</span>
-                    <span className="ml-auto text-xs text-muted-foreground">
+                    <span className="text-[15px]">Treffer {pct(r.hit_rate)}</span>
+                    <span className="text-[15px]">MRR {r.mrr == null ? "–" : r.mrr.toFixed(2)}</span>
+                    <span className="text-[15px]">Keine-Antwort {pct(r.no_answer_accuracy)}</span>
+                    <span className="ml-auto text-[14px] text-muted-foreground">
                       {r.question_count} Fragen · {fmtDateTime(r.created_at)}
                     </span>
                     <ChevronDown className={cn("size-4 transition-transform", open === r.id && "rotate-180")} aria-hidden />
                   </button>
                   {open === r.id && r.status === "done" && (
-                    <div className="border-t bg-muted/30 px-5 py-3">
+                    <div className="border-t py-3">
                       <RunDetail id={r.id} />
                     </div>
                   )}
@@ -296,7 +294,7 @@ function Questions() {
         >
           <ul className="divide-y">
             {s.questions.map((x) => (
-              <li key={x.id} className="flex items-start gap-3 px-5 py-3 text-sm">
+              <li key={x.id} className="flex items-start gap-3 py-4 text-[16px]">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{x.question}</p>
                   <p className="text-muted-foreground">
@@ -328,7 +326,7 @@ function Quality() {
         description="Antwortqualität wird mit einem festen Testsatz gemessen, bevor Änderungen live gehen."
         meta={
           <ToneBadge tone="ai">
-            <FlaskConical className="size-3" aria-hidden /> Regression-Gate aktiv
+            Regression-Gate aktiv
           </ToneBadge>
         }
       />

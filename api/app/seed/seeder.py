@@ -38,6 +38,7 @@ from app.models import (
     Message,
     ModelRoute,
     RetentionPolicy,
+    RetrievalLog,
     Source,
     Tenant,
     UsageRecord,
@@ -49,6 +50,7 @@ from app.models import (
 from app.services import evaluation, ingest
 from app.services.answer import AnswerResult, run_answer
 from app.services.connectors import run_sync
+from app.services.days import BERLIN
 from app.services.embedding import score_floor
 
 from . import content as C
@@ -58,6 +60,15 @@ DEMO_WIDGET_KEY = "wk_demo_brakmann"
 SEED = 20261208
 
 KEEP = {"roles", "alembic_version", "app_state"}
+
+
+def _office_time(rnd: random.Random, days: int, first: int = 1) -> datetime:
+    """A moment during office hours (7 to 17 h Berlin) on one of the last working days."""
+    day = datetime.now(BERLIN).date() - timedelta(days=rnd.randint(first, days))
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    hour = rnd.choice([7, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 12, 13, 13, 14, 14, 15, 15, 16, 17])
+    return datetime(day.year, day.month, day.day, hour, rnd.randint(0, 59), rnd.randint(0, 59), tzinfo=BERLIN)
 
 
 def _ascii(s: str) -> str:
@@ -371,7 +382,7 @@ def seed(db: Session, verbose: bool = False) -> None:
             status=status,
             topic=q,
             created_at=base + timedelta(seconds=20),
-            contact_name=fake.name() if i % 2 == 0 else "",
+            contact_name=f"{fake.first_name()} {fake.last_name()}" if i % 2 == 0 else "",
             contact_email="",
         )
         if agent:
@@ -393,6 +404,48 @@ def seed(db: Session, verbose: bool = False) -> None:
         if status == "closed":
             h.closed_at = base + timedelta(minutes=15)
         db.add(h)
+    for i, (topic, answer) in enumerate(C.CLOSED_HANDOVERS):
+        asked = _office_time(rnd, 29, first=2)
+        taken = asked + timedelta(minutes=rnd.choice([2, 3, 4, 5, 6, 8, 9, 12, 17, 26, 41]))
+        ws = WidgetSession(
+            widget_id=w.id,
+            tenant_id=t1.id,
+            token_hash=sha256(uuid.uuid4().hex),
+            visitor_label=f"Besucher {4300 + i * 23:X}",
+            page_url=f"https://www.brakmann.example/{rnd.choice(['service', 'ersatzteile', 'produkte', 'kontakt'])}",
+            created_at=asked,
+        )
+        db.add(ws)
+        db.flush()
+        for sender, content, at in [
+            ("visitor", topic, asked),
+            ("system", "Ihre Anfrage wurde an unser Team weitergeleitet. Wir melden uns hier im Chat.", asked + timedelta(seconds=20)),
+            ("system", f"{support_user.first_name} aus dem Support-Team ist jetzt im Chat.", taken),
+            ("agent", answer, taken + timedelta(minutes=2)),
+        ]:
+            db.add(
+                WidgetMessage(
+                    session_id=ws.id,
+                    sender=sender,
+                    content=content,
+                    created_at=at,
+                    agent_id=support_user.id if sender == "agent" else None,
+                )
+            )
+        db.add(
+            Handover(
+                tenant_id=t1.id,
+                session_id=ws.id,
+                status="closed",
+                topic=topic,
+                created_at=asked + timedelta(seconds=20),
+                claimed_by=support_user.id,
+                claimed_at=taken,
+                closed_at=taken + timedelta(minutes=rnd.randint(4, 19)),
+                contact_name=f"{fake.first_name()} {fake.last_name()}" if i % 3 == 0 else "",
+                contact_email="",
+            )
+        )
     db.flush()
     db.add(
         KnowledgeArticle(
@@ -489,10 +542,12 @@ def seed(db: Session, verbose: bool = False) -> None:
     # ------------------------------------------------------------------ usage history (real pipeline, backdated)
     askers = [u for u in users if not u.is_demo and u.is_active]
     n_hist = 220
-    for i in range(n_hist):
-        u = rnd.choice(askers)
-        q = rnd.choice(C.HISTORY_QUESTIONS)
-        when = datetime.now(UTC) - timedelta(days=rnd.randint(1, 55), hours=rnd.randint(0, 9), minutes=rnd.randint(0, 59))
+    own = [(named_users[f"demo.{key}"], q) for key, questions in C.DEMO_QUESTIONS.items() for q in questions]
+    for i in range(n_hist + len(own)):
+        if i < n_hist:
+            u, q, when = rnd.choice(askers), rnd.choice(C.HISTORY_QUESTIONS), _office_time(rnd, 55)
+        else:  # the demo accounts find a history of their own
+            (u, q), when = own[i - n_hist], _office_time(rnd, 27)
         conv = Conversation(tenant_id=t1.id, user_id=u.id, title=q[:80], created_at=when)
         db.add(conv)
         db.flush()
@@ -548,8 +603,12 @@ def seed(db: Session, verbose: bool = False) -> None:
         res = AnswerResult()
         for _ in run_answer(db, tenant_id=t1.id, question=q, user_id=None, channel="widget", result=res):
             pass
+    db.flush()
+    for entry in db.scalars(select(RetrievalLog).where(RetrievalLog.tenant_id == t1.id, RetrievalLog.channel == "widget")):
+        day = datetime.now(BERLIN) - timedelta(days=rnd.randint(1, 30))
+        entry.created_at = day.replace(hour=rnd.randint(8, 21), minute=rnd.randint(0, 59))
     db.commit()
-    log(f"history: {n_hist} questions ({time.monotonic() - t0:.0f}s)")
+    log(f"history: {n_hist + len(own)} questions ({time.monotonic() - t0:.0f}s)")
 
     # ------------------------------------------------------------------ tenant 2 (budget exhausted, isolation)
     t2 = Tenant(name="Kessling Logistik GmbH", slug="kessling", industry="Logistik (fiktiv)", city="Hafenstedt")

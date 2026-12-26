@@ -1506,6 +1506,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Archive
+         * @description Editors see the whole archive with its groups, everybody else only what retrieval would let them read.
+         */
+        get: operations["archive_api_v1_dashboard_archive_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Logged Questions
+         * @description The single questions behind a day or a document. The log holds no person, so none can be shown.
+         */
+        get: operations["logged_questions_api_v1_analytics_questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1565,6 +1605,99 @@ export interface components {
             revoked_at: string | null;
             /** Request Count */
             request_count: number;
+        };
+        /** Archive */
+        Archive: {
+            /** Days */
+            days: string[];
+            /** Groups */
+            groups: components["schemas"]["ArchiveGroup"][];
+            /** Collections */
+            collections: components["schemas"]["ArchiveCollection"][];
+            /** Documents */
+            documents: components["schemas"]["ArchiveDocument"][];
+            /** My Questions */
+            my_questions: number[];
+            /** Questions */
+            questions?: number[] | null;
+            /** Answered */
+            answered?: number[] | null;
+            /** Channels */
+            channels?: {
+                [key: string]: number[];
+            } | null;
+            /** Hours */
+            hours?: components["schemas"]["ArchiveHour"][] | null;
+        };
+        /** ArchiveCollection */
+        ArchiveCollection: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Public */
+            public: boolean;
+            /** Group Ids */
+            group_ids: string[];
+            /** Documents */
+            documents: number;
+            /** Hits */
+            hits: number;
+            /** Daily */
+            daily: number[];
+        };
+        /** ArchiveDocument */
+        ArchiveDocument: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Collection Id
+             * Format: uuid
+             */
+            collection_id: string;
+            /** Status */
+            status: string;
+            /** Pages */
+            pages: number;
+            /** Group Ids */
+            group_ids: string[] | null;
+            /** Hits */
+            hits: number;
+            /** Last Hit */
+            last_hit: string | null;
+        };
+        /** ArchiveGroup */
+        ArchiveGroup: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Members */
+            members: number;
+            /** Everyone */
+            everyone: boolean;
+        };
+        /** ArchiveHour */
+        ArchiveHour: {
+            /** Weekday */
+            weekday: number;
+            /** Hour */
+            hour: number;
+            /** Questions */
+            questions: number;
         };
         /** ArticleIn */
         ArticleIn: {
@@ -2503,6 +2636,20 @@ export interface components {
             created_at: string;
             /** Finished At */
             finished_at: string | null;
+        };
+        /** LoggedQuestion */
+        LoggedQuestion: {
+            /** Question */
+            question: string;
+            /** Answered */
+            answered: boolean;
+            /** Channel */
+            channel: string;
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
         };
         /** LoginIn */
         LoginIn: {
@@ -7038,6 +7185,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    archive_api_v1_dashboard_archive_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Archive"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logged_questions_api_v1_analytics_questions_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                day?: string | null;
+                document_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoggedQuestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

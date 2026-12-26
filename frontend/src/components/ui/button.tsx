@@ -4,25 +4,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[3px] text-[15px] font-medium disabled:pointer-events-none disabled:text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
+          "swipe swipe-ink bg-primary text-primary-foreground disabled:bg-border",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-card hover:bg-accent",
+          "bg-destructive text-destructive-foreground transition-colors hover:bg-[#a30f22] disabled:bg-border",
+        outline: "swipe border-[1.5px] border-foreground bg-card disabled:border-border",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent",
-        link: "text-primary underline-offset-4 hover:underline",
+          "swipe bg-secondary text-secondary-foreground",
+        ghost: "transition-colors hover:bg-accent",
+        link: "text-info underline decoration-[1.5px] underline-offset-4 hover:decoration-[3px]",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-lg px-3 text-xs",
-        lg: "h-11 rounded-xl px-6",
-        icon: "h-10 w-10",
+        default: "h-11 px-5 py-2",
+        sm: "h-9 px-3 text-sm",
+        lg: "h-13 px-7 text-base",
+        icon: "h-11 w-11",
       },
     },
     defaultVariants: {

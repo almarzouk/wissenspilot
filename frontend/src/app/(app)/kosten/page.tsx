@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Coins, Cpu, Gauge, Settings2, Users } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { useState } from "react";
 import { BarChart } from "@/components/app/bar-chart";
 import { DataTable, type Column } from "@/components/app/data-table";
@@ -11,10 +11,17 @@ import { LoadingState, QueryView } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, type S } from "@/lib/api";
-import { fmtDate, money, number } from "@/lib/format";
+import { addDaysIso, cents, dayLong, dayShort, money, number, percent } from "@/lib/format";
 import { TASK_LABEL } from "@/lib/labels";
 
-const cents = (c: number) => (c < 100 ? `${c.toLocaleString("de-DE", { maximumFractionDigits: 2 })} ct` : money(Math.round(c)));
+/** Die letzten 30 Tage lückenlos: Tage ohne Fragen kosten nichts und bleiben sichtbar. */
+function everyDay(rows: S<"DailyUsage">[]) {
+  const by = new Map(rows.map((r) => [r.day, r]));
+  return Array.from({ length: 30 }, (_, i) => {
+    const day = addDaysIso(i - 29);
+    return by.get(day) ?? { day, cost_cents: 0, questions: 0, tokens: 0 };
+  });
+}
 
 function BudgetDialog({ s }: { s: S<"UsageSummary"> }) {
   const [f, setF] = useState({
@@ -89,9 +96,9 @@ function Routes() {
                 </li>
               ))}
             </ul>
-            <table className="w-full text-sm">
+            <table className="w-full text-sm [&_th]:align-bottom [&_th]:whitespace-normal">
               <caption className="sr-only">Preise je Modell</caption>
-              <thead className="text-left text-xs text-muted-foreground uppercase">
+              <thead className="text-left text-[14px] text-muted-foreground">
                 <tr>
                   <th className="py-1 font-medium">Modell</th>
                   <th className="py-1 text-right font-medium">Eingabe / 1 Mio. Tokens</th>
@@ -103,7 +110,7 @@ function Routes() {
                   <tr key={c.model}>
                     <td className="py-1.5">
                       {c.model}
-                      <span className="block text-xs text-muted-foreground">{c.description}</span>
+                      <span className="block text-[13px] text-muted-foreground">{c.description}</span>
                     </td>
                     <td className="py-1.5 text-right tabular">{money(c.input_cents_per_million)}</td>
                     <td className="py-1.5 text-right tabular">{money(c.output_cents_per_million)}</td>
@@ -138,21 +145,21 @@ export default function Costs() {
       />
       <QueryView query={sum} isEmpty={() => false} loading={<LoadingState rows={2} />}>
         {(s) => (
-          <div className="space-y-6">
+          <div className="space-y-10">
             {s.estimated && (
-              <p className="rounded-xl bg-info-soft px-4 py-3 text-sm text-info">
-                Demo-Modus: Kosten werden mit den Listenpreisen der gerouteten Modelle berechnet, es fallen keine echten Kosten an.
+              <p className="text-[16px]">
+                <span className="hl hl-lines">Demo-Modus: Gerechnet wird mit den Listenpreisen der Modelle, echte Kosten fallen nicht an.</span>
               </p>
             )}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <Stat label="Kosten im Monat" value={cents(s.month_cost_cents)} hint={`von ${money(s.monthly_limit_cents)}`} icon={Coins} tone="primary" />
-              <Stat label="Fragen im Monat" value={number(s.questions)} icon={Users} tone="ai" />
-              <Stat label="Tokens" value={number(s.tokens_in + s.tokens_out)} hint={`${number(s.tokens_in)} ein · ${number(s.tokens_out)} aus`} icon={Cpu} tone="neutral" />
-              <Stat label="Limit pro Person" value={`${s.per_user_daily_questions} / Tag`} icon={Gauge} tone="info" />
+            <div className="grid grid-cols-2 gap-x-8 gap-y-6 xl:grid-cols-4">
+              <Stat label="Kosten im Monat" value={cents(s.month_cost_cents)} hint={`von ${money(s.monthly_limit_cents)}`} />
+              <Stat label="Fragen im Monat" value={number(s.questions)} />
+              <Stat label="Tokens" value={number(s.tokens_in + s.tokens_out)} hint={`${number(s.tokens_in)} ein · ${number(s.tokens_out)} aus`} />
+              <Stat label="Limit pro Person" value={`${s.per_user_daily_questions} / Tag`} />
             </div>
             <Panel title="Monatsbudget">
               <div className="mb-2 flex justify-between text-sm">
-                <span>{Math.round(s.month_percent)} % verbraucht</span>
+                <span>{percent(s.month_percent / 100, s.month_percent < 1 ? 2 : 0)} verbraucht</span>
                 <span className="text-muted-foreground">Warnung ab {s.alert_threshold} %</span>
               </div>
               <ProgressBar
@@ -164,22 +171,23 @@ export default function Costs() {
           </div>
         )}
       </QueryView>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Panel title="Kosten pro Tag (30 Tage)">
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-12 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
+        <div>
           <QueryView query={daily} loading={<LoadingState rows={3} />}>
             {(rows) => (
               <BarChart
                 title="Kosten pro Tag"
+                note="Die letzten 30 Tage, in Cent."
                 valueLabel="Kosten"
                 format={(v) => cents(v)}
-                data={rows.map((d) => ({ label: fmtDate(d.day), short: d.day.slice(8, 10), value: d.cost_cents, detail: `${d.questions} Fragen` }))}
+                data={everyDay(rows).map((d) => ({ label: dayLong(d.day), short: dayShort(d.day), value: d.cost_cents, detail: `${d.questions} Fragen` }))}
               />
             )}
           </QueryView>
-        </Panel>
+        </div>
         <Routes />
       </div>
-      <h2 className="mt-8 mb-3 font-semibold">Verbrauch nach Person</h2>
+      <h2 className="mt-14 mb-3 text-[22px] font-medium tracking-[-0.025em]">Verbrauch nach Person</h2>
       <QueryView query={users}>{(rows) => <DataTable columns={cols} rows={rows.slice(0, 20)} rowKey={(r) => r.user_id ?? r.name} caption="Verbrauch nach Person" />}</QueryView>
     </>
   );

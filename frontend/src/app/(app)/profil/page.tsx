@@ -110,7 +110,7 @@ export default function Profile() {
               pending={wipe.isPending}
               onConfirm={() => wipe.mutateAsync()}
             />
-            <p className="text-xs text-muted-foreground">Stand: {fmtDateTime(new Date())}</p>
+            <p className="text-[14px] text-muted-foreground">Stand: {fmtDateTime(new Date())}</p>
           </div>
         </Panel>
       </div>

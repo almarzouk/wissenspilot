@@ -34,7 +34,7 @@ function InitialPassword({ pw, onClose }: { pw: string | null; onClose: () => vo
           <DialogDescription>Wird nur einmal angezeigt. Bitte sicher übermitteln; die Person ändert es nach der Anmeldung.</DialogDescription>
         </DialogHeader>
         <div className="flex items-center gap-2">
-          <code className="flex-1 rounded-xl bg-secondary px-3 py-2 font-mono text-sm">{pw}</code>
+          <code className="flex-1 bg-mark px-3 py-2 font-mono text-sm">{pw}</code>
           <Button
             variant="outline"
             size="icon"
@@ -151,7 +151,7 @@ function Users() {
           <span className="block font-medium">
             {u.first_name} {u.last_name}
           </span>
-          <span className="block text-xs text-muted-foreground">{u.email}</span>
+          <span className="block text-[14px] text-muted-foreground">{u.email}</span>
         </span>
       ),
     },

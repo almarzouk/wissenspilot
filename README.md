@@ -5,7 +5,7 @@ Mitarbeitende stellen Fragen in normaler Sprache und bekommen Antworten aus Rich
 Produktdokumentation, immer mit Quellenangabe bis zur Fundstelle. Jede Person sieht nur, was für ihre Gruppen
 freigegeben ist, und das gilt schon in der Datenbankabfrage, nicht erst in der Oberfläche. Dazu ein
 Website-Chat für Kunden mit Übergabe an den Kundenservice, eine Qualitätsprüfung mit festem Testsatz und
-eine Kostenkontrolle mit Tagesbudget.
+eine Kostenkontrolle mit Monatsbudget.
 
 > Portfolio-Projekt. Die Unternehmen **Brakmann Maschinenbau GmbH** (Lindenfeld) und **Kessling Logistik GmbH**,
 > alle Personen und alle Dokumente sind frei erfunden. Domains enden auf `.example`.
@@ -36,14 +36,15 @@ Feste Regeln, die das Backend durchsetzt:
 - Ohne Fundstelle oberhalb der Relevanzschwelle gibt es keine Antwort. Der Assistent erfindet nichts.
 - Mandantentrennung: Jede Abfrage ist auf das Unternehmen der angemeldeten Person beschränkt.
 - Eine neue Suchkonfiguration geht nur live, wenn sie im Testsatz nicht mehr als 5 Prozentpunkte Trefferquote verliert (Regression-Gate).
-- Jeder Modellaufruf wird mit Tokens und Kosten gebucht. Ist das Tagesbudget erreicht, antwortet der lokale, extraktive Fallback.
+- Jeder Modellaufruf wird mit Tokens und Kosten gebucht. Ist das Monatsbudget des Unternehmens oder das tägliche Limit aufgebraucht, gibt es keine neuen Antworten. Suche und Indexierung laufen weiter.
 - Demo-Konten sind schreibgeschützt (`403 demo_read_only`), Rollenrechte werden bei jeder Anfrage geprüft (`403 forbidden`).
 
 ## Funktionen
 
 | Modul | Was es kann |
 | --- | --- |
-| Assistent | Antworten per Streaming (SSE), Quellen mit Seite und Abschnitt, markierte Fundstelle, Verlauf, Feedback mit Grund |
+| Übersicht | Startseite je Rolle: das Archiv als Wand aus Dokumenttiteln, gelb ist lesbar, schwarz ist gesperrt, ein Strich darunter zeigt genutzte Quellen; dazu Fragen pro Tag, Lücken und für den Kundenservice die wartenden Anfragen |
+| Assistent | Antworten per Streaming (SSE), jeder Satz ist mit seiner markierten Quelle verbunden, Fundstelle mit Seite und Abschnitt, Verlauf, Feedback mit Grund |
 | Suche | Hybride Suche über alle freigegebenen Dokumente, Treffer mit Ausschnitt |
 | Inhalte | Sammlungen mit Sichtbarkeit (öffentlich, intern, Gruppen), Dokumente mit Versionen, Status der Indexierung, Neu-Indexierung, Quellen-Synchronisation |
 | Qualität | Testsatz mit erwarteten Fundstellen, Testläufe pro Konfiguration, Trefferquote und Trend, Regression-Gate |

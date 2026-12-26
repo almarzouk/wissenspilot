@@ -19,26 +19,26 @@ export function PageHeader({
   meta?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-9 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         {back && (
           <Link
             href={back.href}
-            className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            className="mb-4 inline-flex min-h-8 items-center gap-1 text-[15px] underline decoration-[1.5px] underline-offset-4 hover:decoration-[3px]"
           >
             <ChevronLeft className="size-4" aria-hidden /> {back.label}
           </Link>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        <h1 className="display text-[clamp(2.25rem,1.5rem+2.6vw,3.5rem)] [overflow-wrap:anywhere]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-muted-foreground">
             {description}
           </p>
         )}
         {meta && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">{meta}</div>
         )}
       </div>
       {actions && (
@@ -66,16 +66,16 @@ export function Panel({
   return (
     <section
       className={cn(
-        "min-w-0 rounded-2xl border bg-card shadow-[var(--shadow-card)]",
+        "min-w-0 border-t-2 border-foreground",
         className,
       )}
     >
       {(title || actions) && (
-        <header className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+        <header className="flex flex-col gap-3 pt-3.5 pb-1 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            {title && <h2 className="font-semibold">{title}</h2>}
+            {title && <h2 className="text-[22px] leading-tight font-medium tracking-[-0.025em]">{title}</h2>}
             {description && (
-              <p className="mt-0.5 text-sm text-muted-foreground">
+              <p className="mt-1 max-w-prose text-[15px] text-muted-foreground">
                 {description}
               </p>
             )}
@@ -87,20 +87,20 @@ export function Panel({
           )}
         </header>
       )}
-      <div className={cn("p-5", bodyClassName)}>{children}</div>
+      <div className={cn("pt-4", bodyClassName)}>{children}</div>
     </section>
   );
 }
 
 const toneClass: Record<Tone, string> = {
-  neutral: "bg-secondary text-muted-foreground",
-  info: "bg-info-soft text-info",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-destructive-soft text-destructive",
-  primary: "bg-primary-soft text-primary",
-  promo: "bg-promo-soft text-promo",
-  ai: "bg-ai-soft text-ai",
+  neutral: "hl-grey",
+  info: "hl-blue",
+  success: "hl-green",
+  warning: "hl-orange",
+  danger: "hl-red",
+  primary: "",
+  promo: "hl-orange",
+  ai: "",
 };
 
 export function StatusBadge({
@@ -115,7 +115,6 @@ export function StatusBadge({
   const s = map[value] ?? { label: value, tone: "neutral" as Tone };
   return (
     <Badge className={cn(toneClass[s.tone], className)}>
-      <span className="size-1.5 rounded-full bg-current" aria-hidden />
       {s.label}
     </Badge>
   );
@@ -159,40 +158,24 @@ export function Stat({
   label,
   value,
   hint,
-  tone,
-  icon: Icon,
   href,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: React.ReactNode;
-  tone?: Tone;
-  icon?: React.ComponentType<{ className?: string }>;
   href?: string;
 }) {
   const body = (
-    <div className="flex h-full flex-col rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-primary/30">
-      <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-        <span>{label}</span>
-        {Icon && (
-          <span
-            className={cn(
-              "grid size-8 place-items-center rounded-lg",
-              tone ? toneClass[tone] : "bg-muted",
-            )}
-          >
-            <Icon className="size-4" aria-hidden />
-          </span>
-        )}
+    <div className="flex h-full flex-col border-t-2 border-foreground pt-3">
+      <div className="text-[15px] text-muted-foreground">{label}</div>
+      <div className="mt-2 text-[clamp(1.875rem,1.4rem+1.2vw,2.5rem)] leading-none font-medium tracking-[-0.045em]">
+        <span className={cn(href && "swipe pr-1")}>{value}</span>
       </div>
-      <div className="mt-2 text-2xl font-semibold tracking-tight tabular">
-        {value}
-      </div>
-      {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
+      {hint && <div className="mt-2.5 text-sm text-muted-foreground">{hint}</div>}
     </div>
   );
   return href ? (
-    <Link href={href} className="block rounded-2xl">
+    <Link href={href} className="group block">
       {body}
     </Link>
   ) : (
@@ -210,7 +193,7 @@ export function KeyValues({
   return (
     <dl
       className={cn(
-        "grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2",
+        "grid grid-cols-1 gap-x-8 gap-y-4 text-[15px] sm:grid-cols-2",
         className,
       )}
     >
@@ -264,10 +247,10 @@ export function ProgressBar({
       ? "bg-destructive"
       : tone === "warning"
         ? "bg-warning"
-        : "bg-primary";
+        : "bg-mark";
   return (
     <div
-      className="h-2 w-full overflow-hidden rounded-full bg-muted"
+      className="h-3.5 w-full overflow-hidden bg-muted"
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
@@ -275,7 +258,7 @@ export function ProgressBar({
       aria-label={label}
     >
       <div
-        className={cn("h-full rounded-full transition-all", color)}
+        className={cn("h-full border-r-2 border-foreground transition-[width] duration-500", color)}
         style={{ width: `${pct}%` }}
       />
     </div>

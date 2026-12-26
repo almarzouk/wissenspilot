@@ -1,31 +1,21 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Eye, Globe, Lock, Plus, ShieldCheck } from "lucide-react";
+import { Plus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Field, FormDialog, selectClass, useAction } from "@/components/app/form";
-import { PageHeader, ToneBadge } from "@/components/app/page";
+import { PageHeader } from "@/components/app/page";
 import { QueryView } from "@/components/app/states";
-import { GroupPicker } from "@/components/content/group-picker";
+import { GroupPicker, useGroups } from "@/components/content/group-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api, type S } from "@/lib/api";
 import { number } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 type Collection = S<"CollectionOut">;
 
-const COLORS: Record<string, string> = {
-  blue: "bg-sky-600",
-  green: "bg-emerald-600",
-  amber: "bg-amber-500",
-  rose: "bg-rose-600",
-  violet: "bg-violet-600",
-  slate: "bg-slate-500",
-  teal: "bg-teal-600",
-};
 
 function PermissionsDialog({ c }: { c: Collection }) {
   const [ids, setIds] = useState<string[]>(c.groups.map((g) => g.id));
@@ -36,7 +26,7 @@ function PermissionsDialog({ c }: { c: Collection }) {
   return (
     <FormDialog
       trigger={
-        <Button variant="outline" size="sm">
+        <Button variant="outline">
           <ShieldCheck /> Berechtigungen
         </Button>
       }
@@ -81,21 +71,12 @@ function CreateDialog() {
       <Field label="Beschreibung" htmlFor="c-desc">
         <Textarea id="c-desc" rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Sichtbarkeit" htmlFor="c-vis">
-          <select id="c-vis" className={selectClass} value={f.visibility} onChange={(e) => setF({ ...f, visibility: e.target.value })}>
-            <option value="restricted">Nur freigegebene Gruppen</option>
-            <option value="public">Öffentlich (inkl. Website-Chat)</option>
-          </select>
-        </Field>
-        <Field label="Farbe" htmlFor="c-col">
-          <select id="c-col" className={selectClass} value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })}>
-            {Object.keys(COLORS).map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </Field>
-      </div>
+      <Field label="Sichtbarkeit" htmlFor="c-vis">
+        <select id="c-vis" className={selectClass} value={f.visibility} onChange={(e) => setF({ ...f, visibility: e.target.value })}>
+          <option value="restricted">Nur freigegebene Gruppen</option>
+          <option value="public">Öffentlich (inkl. Website-Chat)</option>
+        </select>
+      </Field>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" className="size-4" checked={f.pii_redaction} onChange={(e) => setF({ ...f, pii_redaction: e.target.checked })} />
         Personenbezogene Daten (E-Mail, Telefon, IBAN) beim Einlesen schwärzen
@@ -106,6 +87,7 @@ function CreateDialog() {
 
 export default function Collections() {
   const q = useQuery({ queryKey: ["collections"], queryFn: () => api<Collection[]>("/collections") });
+  const groups = useGroups();
   return (
     <>
       <PageHeader
@@ -115,49 +97,52 @@ export default function Collections() {
       />
       <QueryView query={q}>
         {(cols) => (
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {cols.map((c) => (
-              <li key={c.id} className="flex flex-col rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
-                <div className="flex items-start gap-3">
-                  <span className={cn("mt-1 size-3 shrink-0 rounded-full", COLORS[c.color] ?? "bg-slate-500")} aria-hidden />
-                  <div className="min-w-0 flex-1">
-                    <h2 className="font-semibold">{c.name}</h2>
-                    <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{c.description || "Ohne Beschreibung"}</p>
+          <ul>
+            {cols.map((c) => {
+              const may = new Set(c.groups.map((g) => g.id));
+              const open = c.visibility === "public" || (groups.data ?? []).some((g) => may.has(g.id) && g.name === "Alle Mitarbeitenden");
+              return (
+                <li key={c.id} className="grid gap-x-10 gap-y-4 border-t-2 border-foreground py-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto]">
+                  <div className="min-w-0">
+                    <h2 className="text-[clamp(1.5rem,1.2rem+0.9vw,2rem)] leading-tight font-semibold tracking-[-0.04em]">{c.name}</h2>
+                    <p className="mt-1.5 max-w-md text-[16px]">{c.description || "Ohne Beschreibung"}</p>
+                    <p className="mt-2 text-[15px] text-muted-foreground">
+                      {number(c.document_count)} Dokumente · {number(c.chunk_count)} Abschnitte
+                    </p>
                   </div>
-                  {c.visibility === "public" ? (
-                    <ToneBadge tone="info">
-                      <Globe className="size-3" aria-hidden /> Öffentlich
-                    </ToneBadge>
-                  ) : (
-                    <ToneBadge tone="neutral">
-                      <Lock className="size-3" aria-hidden /> Eingeschränkt
-                    </ToneBadge>
-                  )}
-                </div>
-                <p className="mt-4 text-sm tabular">
-                  {number(c.document_count)} Dokumente · {number(c.chunk_count)} Abschnitte
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {c.groups.length === 0 && c.visibility !== "public" ? (
-                    <span className="text-xs text-warning">Noch keiner Gruppe freigegeben</span>
-                  ) : (
-                    c.groups.map((g) => (
-                      <span key={g.id} className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
-                        {g.name}
-                      </span>
-                    ))
-                  )}
-                </div>
-                <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={`/dokumente?collection_id=${c.id}`}>
-                      <Eye /> Dokumente
-                    </Link>
-                  </Button>
-                  <PermissionsDialog c={c} />
-                </div>
-              </li>
-            ))}
+                  <div>
+                    <h3 className="mb-2 text-[15px] text-muted-foreground">Wer das lesen darf</h3>
+                    <ul className="flex flex-wrap gap-2 text-[15px]">
+                      {c.visibility === "public" ? (
+                        <li className="hl">Alle, auch Website-Besucher</li>
+                      ) : (
+                        (groups.data ?? c.groups)
+                          .filter((g) => may.has(g.id) || (!open && g.name !== "Alle Mitarbeitenden"))
+                          .map((g) =>
+                            may.has(g.id) ? (
+                              <li key={g.id} className="hl">
+                                {g.name}
+                              </li>
+                            ) : (
+                              <li key={g.id} className="bg-foreground px-2 py-0.5 text-white">
+                                {g.name}
+                                <span className="sr-only"> (gesperrt)</span>
+                              </li>
+                            ),
+                          )
+                      )}
+                    </ul>
+                    {c.groups.length === 0 && c.visibility !== "public" && <p className="mt-2 text-[15px] text-destructive">Noch keiner Gruppe freigegeben</p>}
+                  </div>
+                  <div className="flex flex-wrap items-start gap-2 lg:w-44 lg:flex-col lg:items-stretch">
+                    <Button asChild variant="outline">
+                      <Link href={`/dokumente?collection_id=${c.id}`}>Dokumente</Link>
+                    </Button>
+                    <PermissionsDialog c={c} />
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </QueryView>

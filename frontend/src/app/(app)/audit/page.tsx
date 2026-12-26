@@ -1,6 +1,5 @@
 "use client";
 
-import { ScrollText } from "lucide-react";
 import { Suspense } from "react";
 import { DataTable, FilterSelect, Pagination, SearchBox, Toolbar, useListParams, type Column } from "@/components/app/data-table";
 import { PageHeader } from "@/components/app/page";
@@ -60,7 +59,7 @@ function Audit() {
   const q = useList<Row>("audit", "/audit", query);
   const cols: Column<Row>[] = [
     { key: "t", header: "Zeitpunkt", cell: (r) => <span className="whitespace-nowrap tabular">{fmtDateTime(r.created_at)}</span> },
-    { key: "a", header: "Aktion", primary: true, cell: (r) => <code className="text-xs">{r.action}</code> },
+    { key: "a", header: "Aktion", primary: true, cell: (r) => <span>{r.action}</span> },
     { key: "w", header: "Wer", cell: (r) => r.actor_label },
     {
       key: "o",
@@ -68,11 +67,11 @@ function Audit() {
       cell: (r) => (
         <span>
           <span className="block">{r.target_label}</span>
-          <span className="block text-xs text-muted-foreground">{details(r.details as Record<string, unknown>)}</span>
+          <span className="block text-[14px] text-muted-foreground">{details(r.details as Record<string, unknown>)}</span>
         </span>
       ),
     },
-    { key: "ip", header: "IP (gekürzt)", hideOnMobile: true, cell: (r) => <span className="text-xs text-muted-foreground tabular">{r.ip_masked || "–"}</span> },
+    { key: "ip", header: "IP (gekürzt)", hideOnMobile: true, cell: (r) => <span className="text-[14px] text-muted-foreground tabular">{r.ip_masked || "–"}</span> },
   ];
   return (
     <>
@@ -81,7 +80,7 @@ function Audit() {
         <SearchBox value={query.q} onChange={(v) => lp.set({ q: v })} placeholder="Person oder Objekt" />
         <FilterSelect label="Aktion" value={query.action} onChange={(v) => lp.set({ action: v })} options={ACTIONS.map((a) => ({ value: a, label: a }))} />
       </Toolbar>
-      <QueryView query={q} empty={<EmptyState icon={ScrollText} title="Keine Einträge" />}>
+      <QueryView query={q} empty={<EmptyState title="Keine Einträge" />}>
         {(d) => (
           <>
             <DataTable columns={cols} rows={d.items ?? []} rowKey={(r) => r.id} caption="Audit-Log" dense />

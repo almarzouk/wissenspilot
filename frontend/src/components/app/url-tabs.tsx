@@ -27,7 +27,7 @@ export function UrlTabs({
     <nav
       aria-label="Ansicht"
       className={cn(
-        "mb-5 inline-flex flex-wrap gap-1 rounded-xl border bg-card p-1",
+        "-ml-3 mb-6 flex flex-wrap gap-x-1 gap-y-1",
         className,
       )}
     >
@@ -38,15 +38,15 @@ export function UrlTabs({
           aria-current={t.value === current ? "page" : undefined}
           scroll={false}
           className={cn(
-            "rounded-lg px-3 py-1.5 text-sm transition-colors",
+            "inline-flex min-h-9 items-center px-3 text-[17px] tracking-[-0.01em]",
             t.value === current
-              ? "bg-primary-soft font-medium text-primary"
-              : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              ? "hl font-semibold"
+              : "text-muted-foreground hover:text-foreground hover:underline hover:decoration-[1.5px] hover:underline-offset-4",
           )}
         >
           {t.label}
           {t.count != null && (
-            <span className="ml-1.5 text-xs tabular">{t.count}</span>
+            <span className="ml-1.5 text-sm tabular">{t.count}</span>
           )}
         </Link>
       ))}

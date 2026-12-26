@@ -24,7 +24,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={client}>
       <I18nProvider>
         {children}
-        <Toaster position="top-center" richColors closeButton />
+        <Toaster
+          position="top-center"
+          closeButton
+          style={{ "--normal-bg": "var(--ink)", "--normal-border": "var(--ink)", "--normal-text": "#fff", "--border-radius": "2px", fontFamily: "inherit" } as React.CSSProperties}
+          toastOptions={{ classNames: { icon: "text-mark", title: "text-[15px]", error: "[--normal-bg:var(--destructive)] [--normal-border:var(--destructive)] [&_[data-icon]]:text-white" } }}
+        />
       </I18nProvider>
     </QueryClientProvider>
   );

@@ -2,22 +2,22 @@
   "cookies": [
     {
       "name": "wp_access",
-      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmN2FhNTZlYi0wZjY0LTQxMjAtYTQyMy01MzVkNDA4ZGM4NmIiLCJ0aWQiOiIwZjI0YjZhNC1lNTk0LTQ1YzUtYjg4Zi1kMDFjNDkyMmI4MjciLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3OTY3MDMyNjksImV4cCI6MTc5NjcwNDE2OSwidHlwIjoiYWNjZXNzIn0.Nkfhg2I78OwO4rRXgZanbN-q1ZR9p9TYsOJxdpuYarw",
-      "domain": "wissenspilot.152-239-127-121.sslip.io",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhOWYwNTk5Mi05ODFkLTQ0M2MtOTE3Ny0yZDcwN2Y1NzNlMzIiLCJ0aWQiOiI3MWJjZmQ0MC03MjdhLTQ0YTgtYjY0NS0yMmYxNzEyYWQwNDgiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3OTgyNDQyNDUsImV4cCI6MTc5ODI0NTE0NSwidHlwIjoiYWNjZXNzIn0.VSk1OaJ4s2cnad3aAbsRHpzVzaZGjrESfmJt4pMofwk",
+      "domain": "localhost",
       "path": "/",
-      "expires": 1796704168.914,
+      "expires": 1798245145.848,
       "httpOnly": true,
-      "secure": true,
+      "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "wp_refresh",
-      "value": "rZNyUjS8OohvTtcDB5VgoWvLfZBJRBtthBP_ZPsq0q8",
-      "domain": "wissenspilot.152-239-127-121.sslip.io",
+      "value": "2yFqwmiVj-pYULlgT0qkYlgMBbsba7hR0Oq2phUnkDM",
+      "domain": "localhost",
       "path": "/api/v1/auth",
-      "expires": 1797308068.914,
+      "expires": 1798849045.848,
       "httpOnly": true,
-      "secure": true,
+      "secure": false,
       "sameSite": "Lax"
     }
   ],

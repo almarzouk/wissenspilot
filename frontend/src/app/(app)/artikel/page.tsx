@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { BookOpenText, Pencil, Plus, Send } from "lucide-react";
+import { Pencil, Plus, Send } from "lucide-react";
 import { useState } from "react";
 import { Field, FormDialog, selectClass, useAction } from "@/components/app/form";
 import { PageHeader, StatusBadge } from "@/components/app/page";
@@ -91,17 +91,17 @@ export default function Articles() {
           />
         }
       />
-      <QueryView query={q} empty={<EmptyState icon={BookOpenText} title="Noch keine Artikel" />}>
+      <QueryView query={q} empty={<EmptyState title="Noch keine Artikel" />}>
         {(list) => (
-          <ul className="space-y-4">
+          <ul>
             {list.map((a) => (
-              <li key={a.id} className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
+              <li key={a.id} className="border-t-2 border-foreground pt-5 pb-9">
                 <div className="flex flex-wrap items-start gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 font-semibold">
+                  <div className="min-w-0 flex-1 max-sm:mb-1 max-sm:basis-full">
+                    <h2 className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[24px] leading-tight font-semibold tracking-[-0.035em]">
                       {a.title} <StatusBadge map={ARTICLE_STATUS} value={a.status} />
-                    </p>
-                    <p className="text-xs text-muted-foreground">
+                    </h2>
+                    <p className="mt-1 text-[15px] text-muted-foreground">
                       {a.author_name} · {fmtDateTime(a.published_at ?? a.created_at)}
                       {a.handover_id ? " · aus einer Übergabe" : ""}
                     </p>
@@ -116,7 +116,7 @@ export default function Articles() {
                   />
                   {a.status !== "published" && cols.data && <Publish a={a} collections={cols.data} />}
                 </div>
-                <p className="mt-3 line-clamp-4 text-sm whitespace-pre-wrap text-muted-foreground">{a.body}</p>
+                <p className="mt-3 line-clamp-5 max-w-3xl text-[17px] leading-[1.65] whitespace-pre-wrap">{a.body.replace(/^#+\s*/gm, "")}</p>
               </li>
             ))}
           </ul>
